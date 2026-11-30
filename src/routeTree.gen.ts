@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as IdRouteImport } from './routes/id'
 import { Route as ChatChatIDRouteImport } from './routes/chat.$chatID'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdRoute = IdRouteImport.update({
+  id: '/id',
+  path: '/id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChatChatIDRoute = ChatChatIDRouteImport.update({
@@ -25,27 +31,31 @@ const ChatChatIDRoute = ChatChatIDRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/id': typeof IdRoute
   '/chat/$chatID': typeof ChatChatIDRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/id': typeof IdRoute
   '/chat/$chatID': typeof ChatChatIDRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/id': typeof IdRoute
   '/chat/$chatID': typeof ChatChatIDRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/chat/$chatID'
+  fullPaths: '/' | '/id' | '/chat/$chatID'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/chat/$chatID'
-  id: '__root__' | '/' | '/chat/$chatID'
+  to: '/' | '/id' | '/chat/$chatID'
+  id: '__root__' | '/' | '/id' | '/chat/$chatID'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  IdRoute: typeof IdRoute
   ChatChatIDRoute: typeof ChatChatIDRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/id': {
+      id: '/id'
+      path: '/id'
+      fullPath: '/id'
+      preLoaderRoute: typeof IdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/chat/$chatID': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  IdRoute: IdRoute,
   ChatChatIDRoute: ChatChatIDRoute,
 }
 export const routeTree = rootRouteImport

@@ -2,10 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { SocketContext } from "./context";
 import { io, type Socket } from "socket.io-client";
 import { SERVER_URI } from "#/lib/constants";
-import { saveOnDevice } from "#/lib/storage";
-import { v4 as uuid } from "uuid";
-import { APP_ENUM } from "#/lib/enums";
-import type { IDeviceIdentifiers } from "#/lib/@types";
+import { getDeviceIdentity } from "#/lib/helpers";
 
 export default function SocketContextProvider({
   children,
@@ -17,13 +14,8 @@ export default function SocketContextProvider({
   );
 
   useEffect(() => {
-    const device = saveOnDevice<IDeviceIdentifiers>(
-      APP_ENUM.DEVICE_IDENTIFIERS,
-      {
-        id: uuid(),
-        name: "Nzanzu Lwanzo",
-      },
-    );
+    const device = getDeviceIdentity();
+    if (!device) return;
 
     const client = io(SERVER_URI, {
       retries: 3,
