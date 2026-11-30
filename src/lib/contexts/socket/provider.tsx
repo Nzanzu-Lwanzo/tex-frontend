@@ -1,11 +1,11 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { SocketContext } from "./context";
+import { AppContext } from "./context";
 import { io, type Socket } from "socket.io-client";
 import { SERVER_URI } from "#/lib/constants";
 import { getDeviceIdentity } from "#/lib/helpers";
 import type { IDeviceIdentifiers } from "#/lib/@types";
 
-export default function SocketContextProvider({
+export default function AppContextProvider({
   children,
 }: {
   children: ReactNode;
@@ -34,8 +34,8 @@ export default function SocketContextProvider({
   }, [device]);
 
   return (
-    <SocketContext.Provider value={{ socket: socketClient, device, setDevice }}>
+    <AppContext.Provider value={{ socket: socketClient, device, setDevice }}>
       {children}
-    </SocketContext.Provider>
+    </AppContext.Provider>
   );
 }

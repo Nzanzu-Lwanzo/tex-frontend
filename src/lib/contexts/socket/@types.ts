@@ -2,8 +2,8 @@ import type { IDeviceIdentifiers } from "#/lib/@types";
 import type { Dispatch, SetStateAction } from "react";
 import type { Socket } from "socket.io-client";
 
-export interface SocketContextType {
+export interface AppContextType {
   socket: Socket | undefined;
   device: IDeviceIdentifiers | undefined;
-  setDevice: Dispatch<SetStateAction<SocketContextType["device"]>>;
+  setDevice: Dispatch<SetStateAction<AppContextType["device"]>>;
 }

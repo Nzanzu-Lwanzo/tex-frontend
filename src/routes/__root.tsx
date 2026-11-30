@@ -2,7 +2,7 @@ import { Outlet, createRootRoute } from "@tanstack/react-router";
 
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
-import SocketContextProvider from "#/lib/contexts/socket/provider";
+import AppContextProvider from "#/lib/contexts/socket/provider";
 
 import "../styles.css";
 
@@ -12,7 +12,7 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   return (
-    <SocketContextProvider>
+    <AppContextProvider>
       <Outlet />
       <TanStackDevtools
         config={{
@@ -25,6 +25,6 @@ function RootComponent() {
           },
         ]}
       />
-    </SocketContextProvider>
+    </AppContextProvider>
   );
 }

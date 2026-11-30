@@ -1,6 +1,6 @@
 import { AppHeader } from "#/components/app-header";
 import type { IDeviceIdentifiers } from "#/lib/@types";
-import useSocketContext from "#/lib/contexts/socket/use";
+import useAppContext from "#/lib/contexts/socket/use";
 import { APP_ENUM } from "#/lib/enums";
 import { getDeviceIdentity } from "#/lib/helpers";
 import { saveOnDevice } from "#/lib/storage";
@@ -21,7 +21,7 @@ function RouteComponent() {
   const [deviceName, setDeviceName] = useState<string | undefined>();
   const [deviceID, setDeviceID] = useState<string | undefined>();
   const navigate = useNavigate();
-  const ctx = useSocketContext();
+  const ctx = useAppContext();
 
   const saveDeviceInfo = async () => {
     if (!deviceName || !deviceID) return;

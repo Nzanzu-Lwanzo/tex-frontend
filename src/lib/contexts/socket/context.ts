@@ -1,4 +1,4 @@
 import { createContext } from "react";
-import type { SocketContextType } from "./@types";
+import type { AppContextType } from "./@types";
 
-export const SocketContext = createContext<SocketContextType | null>(null);
+export const AppContext = createContext<AppContextType | null>(null);

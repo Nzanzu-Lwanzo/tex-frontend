@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { SocketContext } from "./context";
+import { AppContext } from "./context";
 
-const useSocketContext = () => useContext(SocketContext);
-export default useSocketContext;
+const useAppContext = () => useContext(AppContext);
+export default useAppContext;
