@@ -32,7 +32,7 @@ function Home() {
       <AppHeader />
 
       <main className="mx-auto w-full max-w-[45rem] px-4 py-7 sm:px-6 sm:py-12 lg:px-0 lg:py-[4.3rem]">
-        <PeoplePageHeading connectedCount={connectedUsers?.length || 0} />
+        <PeoplePageHeading />
         <ConnectedUserSearch query={query} onQueryChange={setQuery} />
 
         <section className="mt-[37px]" aria-labelledby="connected-heading">
@@ -41,11 +41,8 @@ function Home() {
               id="connected-heading"
               className="m-0 text-xs font-semibold text-[#46534b]"
             >
-              Connected now
+              {filteredUsers?.length || 0} en ligne
             </h2>
-            <span className="text-[11px] text-[#939c96]">
-              {filteredUsers?.length || 0} people
-            </span>
           </div>
           <ConnectedUserList
             users={filteredUsers || []}

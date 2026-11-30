@@ -17,7 +17,7 @@ export function ConnectedUserSearch({
         type="search"
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}
-        placeholder="Search people"
+        placeholder="Cherchez des gens ..."
         aria-label="Search connected people"
       />
       <kbd className="grid size-[21px] shrink-0 place-items-center rounded border border-[#e7eae7] text-xs text-[#929b95]">

@@ -13,7 +13,7 @@ export function ConnectedUserList({
   if (users.length === 0) {
     return (
       <p className="py-8 text-center text-[13px] text-[#828b85]">
-        No people match your search.
+        Cette personne n'est pas en ligne.
       </p>
     );
   }
