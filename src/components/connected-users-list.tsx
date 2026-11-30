@@ -1,4 +1,4 @@
-import { ConnectedUserRow } from "./connected-user-list";
+import { ConnectedUserRow } from "./connected-user-row";
 import type { IConnectedUser } from "#/lib/@types";
 
 type ConnectedUserListProps = {

@@ -2,6 +2,7 @@ export interface IDeviceIdentifiers {
   id: string;
   name: string;
 }
+
 export type AvatarTone =
   | "sage"
   | "blue"
@@ -13,5 +14,7 @@ export type AvatarTone =
 export type IConnectedUser = {
   id: string;
   name: string;
-  tone: AvatarTone;
+  isConnected: string;
+  lastConnected: string;
+  socketId: string;
 };

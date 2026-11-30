@@ -5,8 +5,8 @@ import { AppHeader } from "../components/app-header";
 import { ConnectedUserSearch } from "../components/connected-user-search";
 import { ConnectedUserList } from "#/components/connected-users-list";
 import { PeoplePageHeading } from "../components/people-page-heading";
-import { connectedUsers } from "../lib/connected-users";
 import { getDeviceIdentity } from "#/lib/helpers";
+import useAppContext from "#/lib/contexts/socket/use";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -20,8 +20,10 @@ export const Route = createFileRoute("/")({
 function Home() {
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
+  const ctx = useAppContext();
+  const connectedUsers = ctx?.users;
 
-  const filteredUsers = connectedUsers.filter((user) =>
+  const filteredUsers = connectedUsers?.filter((user) =>
     `${user.name}`.toLowerCase().includes(query.toLowerCase()),
   );
 
@@ -30,7 +32,7 @@ function Home() {
       <AppHeader />
 
       <main className="mx-auto w-full max-w-[45rem] px-4 py-7 sm:px-6 sm:py-12 lg:px-0 lg:py-[4.3rem]">
-        <PeoplePageHeading connectedCount={connectedUsers.length} />
+        <PeoplePageHeading connectedCount={connectedUsers?.length || 0} />
         <ConnectedUserSearch query={query} onQueryChange={setQuery} />
 
         <section className="mt-[37px]" aria-labelledby="connected-heading">
@@ -42,11 +44,11 @@ function Home() {
               Connected now
             </h2>
             <span className="text-[11px] text-[#939c96]">
-              {filteredUsers.length} people
+              {filteredUsers?.length || 0} people
             </span>
           </div>
           <ConnectedUserList
-            users={filteredUsers}
+            users={filteredUsers || []}
             onStartChat={(user) =>
               navigate({
                 to: "/chat/$chatID",

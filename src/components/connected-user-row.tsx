@@ -11,8 +11,8 @@ export function ConnectedUserRow({ user, onStartChat }: ConnectedUserRowProps) {
   return (
     <li className="flex min-h-[74px] items-center gap-3 border-b border-[#e8ebe8] sm:min-h-[82px] sm:gap-[14px]">
       <UserAvatar
-        initials="IN"
-        tone={user.tone}
+        initials={user.name.substring(0, 2)}
+        tone="mint"
         className="size-11 rounded-full sm:size-[43px] sm:rounded-[13px]"
       />
       <div className="min-w-0 flex-1">
