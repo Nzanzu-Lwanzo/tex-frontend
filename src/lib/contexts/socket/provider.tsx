@@ -3,18 +3,22 @@ import { SocketContext } from "./context";
 import { io, type Socket } from "socket.io-client";
 import { SERVER_URI } from "#/lib/constants";
 import { getDeviceIdentity } from "#/lib/helpers";
+import type { IDeviceIdentifiers } from "#/lib/@types";
 
 export default function SocketContextProvider({
   children,
 }: {
   children: ReactNode;
 }) {
+  const [device, setDevice] = useState<IDeviceIdentifiers | undefined>(() =>
+    getDeviceIdentity(),
+  );
+
   const [socketClient, setSocketClient] = useState<Socket | undefined>(
     undefined,
   );
 
   useEffect(() => {
-    const device = getDeviceIdentity();
     if (!device) return;
 
     const client = io(SERVER_URI, {
@@ -27,10 +31,10 @@ export default function SocketContextProvider({
     }
 
     return () => void client.disconnect();
-  }, []);
+  }, [device]);
 
   return (
-    <SocketContext.Provider value={{ socket: socketClient }}>
+    <SocketContext.Provider value={{ socket: socketClient, device, setDevice }}>
       {children}
     </SocketContext.Provider>
   );

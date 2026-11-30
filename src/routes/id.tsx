@@ -1,5 +1,6 @@
 import { AppHeader } from "#/components/app-header";
 import type { IDeviceIdentifiers } from "#/lib/@types";
+import useSocketContext from "#/lib/contexts/socket/use";
 import { APP_ENUM } from "#/lib/enums";
 import { saveOnDevice } from "#/lib/storage";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -14,14 +15,18 @@ function RouteComponent() {
   const [deviceName, setDeviceName] = useState<string | undefined>();
   const [deviceID, setDeviceID] = useState<string | undefined>();
   const navigate = useNavigate();
+  const ctx = useSocketContext();
 
   const saveDeviceInfo = async () => {
     if (!deviceName || !deviceID) return;
 
-    saveOnDevice<IDeviceIdentifiers>(APP_ENUM.DEVICE_IDENTIFIERS, {
+    const device = {
       id: deviceID,
       name: deviceName,
-    });
+    };
+
+    saveOnDevice<IDeviceIdentifiers>(APP_ENUM.DEVICE_IDENTIFIERS, device);
+    ctx?.setDevice(device);
 
     return await navigate({ to: "/" });
   };
