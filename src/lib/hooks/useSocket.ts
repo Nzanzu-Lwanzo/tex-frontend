@@ -3,6 +3,8 @@ import type { IConnectedUser, IDeviceIdentifiers } from "../@types";
 import { getDeviceIdentity } from "../helpers";
 import { io, type Socket } from "socket.io-client";
 import { SERVER_URI } from "../constants";
+import { useQueryClient } from "@tanstack/react-query";
+import { QUERY_KEYS } from "../enums";
 
 const useSocket = () => {
   const [device, setDevice] = useState<IDeviceIdentifiers | undefined>(() =>
@@ -14,6 +16,8 @@ const useSocket = () => {
   );
 
   const [isConnected, setIsConnected] = useState(false);
+
+  const queryClient = useQueryClient();
 
   // Connect to the WebSocket server
   useEffect(() => {
@@ -27,10 +31,25 @@ const useSocket = () => {
 
     const onSocketConnect = () => setIsConnected(true);
     const onSocketDisconnect = () => setIsConnected(false);
-    const onUserOnline = (data: IConnectedUser) =>
-      console.log(data.name, " came online");
-    const onUserOffline = (data: IConnectedUser) =>
-      console.log(data.name, " went offline");
+    const onUserOnline = (data: IConnectedUser) => {
+      queryClient.setQueryData<IConnectedUser[]>(
+        [QUERY_KEYS.CONNECTED_USERS],
+        (users) => {
+          if (!users) return users;
+          return [data, ...users];
+        },
+      );
+    };
+
+    const onUserOffline = (data: IConnectedUser) => {
+      queryClient.setQueryData<IConnectedUser[]>(
+        [QUERY_KEYS.CONNECTED_USERS],
+        (users) => {
+          if (!users) return users;
+          return users.filter((user) => user.id !== data.id);
+        },
+      );
+    };
 
     client.on("connect", onSocketConnect);
     client.on("disconnect", onSocketDisconnect);
@@ -47,7 +66,7 @@ const useSocket = () => {
       client.off("useroffline", onUserOffline);
       client.disconnect();
     };
-  }, [device]);
+  }, [device, queryClient]);
 
   return { setDevice, device, isConnected, socketClient };
 };
