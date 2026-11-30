@@ -1,3 +1,7 @@
 export enum APP_ENUM {
   DEVICE_IDENTIFIERS = "texdevice",
 }
+
+export enum QUERY_KEYS {
+  CONNECTED_USERS = "connected-users",
+}

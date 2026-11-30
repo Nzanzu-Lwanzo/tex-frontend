@@ -3,8 +3,10 @@ import { Outlet, createRootRoute } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import AppContextProvider from "#/lib/contexts/socket/provider";
+import { QueryClientProvider } from "@tanstack/react-query";
 
 import "../styles.css";
+import client from "#/lib/query";
 
 export const Route = createRootRoute({
   component: RootComponent,
@@ -12,19 +14,21 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   return (
-    <AppContextProvider>
-      <Outlet />
-      <TanStackDevtools
-        config={{
-          position: "bottom-right",
-        }}
-        plugins={[
-          {
-            name: "TanStack Router",
-            render: <TanStackRouterDevtoolsPanel />,
-          },
-        ]}
-      />
-    </AppContextProvider>
+    <QueryClientProvider client={client}>
+      <AppContextProvider>
+        <Outlet />
+        <TanStackDevtools
+          config={{
+            position: "bottom-right",
+          }}
+          plugins={[
+            {
+              name: "TanStack Router",
+              render: <TanStackRouterDevtoolsPanel />,
+            },
+          ]}
+        />
+      </AppContextProvider>
+    </QueryClientProvider>
   );
 }

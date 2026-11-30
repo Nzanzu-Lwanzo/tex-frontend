@@ -22,7 +22,7 @@ function Home() {
   const navigate = useNavigate();
 
   const filteredUsers = connectedUsers.filter((user) =>
-    `${user.name} ${user.detail}`.toLowerCase().includes(query.toLowerCase()),
+    `${user.name}`.toLowerCase().includes(query.toLowerCase()),
   );
 
   return (
