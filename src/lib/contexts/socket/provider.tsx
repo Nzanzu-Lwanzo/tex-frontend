@@ -1,40 +1,19 @@
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { AppContext } from "./context";
-import { io, type Socket } from "socket.io-client";
 import { SERVER_URI } from "#/lib/constants";
-import { getDeviceIdentity } from "#/lib/helpers";
-import type { IConnectedUser, IDeviceIdentifiers } from "#/lib/@types";
+import type { IConnectedUser } from "#/lib/@types";
 import { useQuery } from "@tanstack/react-query";
 import { QUERY_KEYS } from "#/lib/enums";
+import useSocket from "#/lib/hooks/useSocket";
 
 export default function AppContextProvider({
   children,
 }: {
   children: ReactNode;
 }) {
-  const [device, setDevice] = useState<IDeviceIdentifiers | undefined>(() =>
-    getDeviceIdentity(),
-  );
+  const { isConnected, setDevice, socketClient, device } = useSocket();
 
-  const [socketClient, setSocketClient] = useState<Socket | undefined>(
-    undefined,
-  );
-
-  useEffect(() => {
-    if (!device) return;
-
-    const client = io(SERVER_URI, {
-      retries: 3,
-      auth: { id: device.id, name: device.name },
-    });
-
-    if (client.connected) {
-      setSocketClient(client);
-    }
-
-    return () => void client.disconnect();
-  }, [device]);
-
+  // Fetch connected users
   const { data } = useQuery({
     queryKey: [QUERY_KEYS.CONNECTED_USERS],
     queryFn: async () => {
@@ -50,7 +29,7 @@ export default function AppContextProvider({
 
       return (await response.json()) as IConnectedUser[];
     },
-    enabled: socketClient?.connected,
+    enabled: isConnected,
     staleTime: 15 * 60 * 60 * 1000,
   });
 
