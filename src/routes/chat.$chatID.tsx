@@ -1,8 +1,8 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { AppHeader } from "../components/app-header";
 import { Conversation } from "../components/conversation/conversation";
-import { connectedUsers } from "../lib/connected-users";
 import { getDeviceIdentity } from "#/lib/helpers";
+import useAppContext from "#/lib/contexts/socket/use";
 
 export const Route = createFileRoute("/chat/$chatID")({
   component: ChatPage,
@@ -15,9 +15,8 @@ export const Route = createFileRoute("/chat/$chatID")({
 
 function ChatPage() {
   const { chatID } = Route.useParams();
-  const user = connectedUsers.find(
-    (connectedUser) => connectedUser.id === chatID,
-  );
+  const ctx = useAppContext();
+  const user = ctx?.users?.find((connectedUser) => connectedUser.id === chatID);
 
   return (
     <div className="min-h-dvh bg-[#f7f8f6] [background-image:linear-gradient(90deg,rgba(28,67,52,0.025)_1px,transparent_1px)] [background-size:80px_100%]">
