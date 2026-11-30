@@ -14,7 +14,7 @@ export type AvatarTone =
 export type IConnectedUser = {
   id: string;
   name: string;
-  isConnected: string;
+  isConnected: boolean;
   lastConnected: string;
   socketId: string;
 };
