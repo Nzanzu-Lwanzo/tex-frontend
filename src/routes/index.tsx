@@ -21,9 +21,12 @@ function Home() {
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
   const ctx = useAppContext();
-  const users = ctx?.users;
+  const users = ctx?.users ?? [];
+  const filteredUsers = users.filter((user) =>
+    user.name.toLowerCase().includes(query.trim().toLowerCase()),
+  );
 
-  const connectedUsers = users?.filter((user) => user.isConnected);
+  const connectedUsers = users.filter((user) => user.isConnected);
   const count = connectedUsers?.length;
 
   return (
@@ -45,7 +48,12 @@ function Home() {
             </h2>
           </div>
           <UserList
-            users={users || []}
+            users={filteredUsers}
+            emptyMessage={
+              query.trim()
+                ? "Aucun utilisateur ne correspond à votre recherche."
+                : undefined
+            }
             onStartChat={(user) =>
               navigate({
                 to: "/chat/$chatID",

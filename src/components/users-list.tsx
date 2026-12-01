@@ -4,13 +4,18 @@ import type { IConnectedUser } from "#/lib/@types";
 type UserListProps = {
   users: IConnectedUser[];
   onStartChat: (user: IConnectedUser) => void;
+  emptyMessage?: string;
 };
 
-export function UserList({ users, onStartChat }: UserListProps) {
+export function UserList({
+  users,
+  onStartChat,
+  emptyMessage = "Nous attendons que quelqu'un se connecte pour vous le présenter.",
+}: UserListProps) {
   if (users.length === 0) {
     return (
       <p className="py-8 text-center text-[13px] text-[#828b85]">
-        Nous attendons que quelqu'un se connecte pour vous le présenter.
+        {emptyMessage}
       </p>
     );
   }
