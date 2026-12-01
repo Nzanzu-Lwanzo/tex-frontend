@@ -25,7 +25,6 @@ const useSocket = () => {
 
     const client = io(SERVER_URI, {
       autoConnect: false,
-      retries: 3,
       auth: { id: device.id, name: device.name },
     });
 

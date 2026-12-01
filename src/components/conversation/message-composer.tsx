@@ -13,19 +13,21 @@ export function MessageComposer() {
 
   const user = appCtx?.device;
   const chatWith = chatCtx?.chatWith;
+  const socket = appCtx?.socket;
+  const isSocketConnected = socket?.connected ?? false;
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
 
   const sendMessage = () => {
-    // DEBUG
-    console.table({
-      text: text?.substring(0, 10),
-      user: user?.id,
-      chatWith: chatWith?.id,
-      chatID: chatCtx?.chatID,
-    });
-
-    if (!text || !user || !chatWith || !chatCtx.chatID) return;
+    if (
+      !text.trim() ||
+      !user ||
+      !chatWith ||
+      !chatCtx.chatID ||
+      !socket?.connected
+    ) {
+      return;
+    }
     const msgID = v4();
 
     // Optimistic update
@@ -65,7 +67,7 @@ export function MessageComposer() {
       },
     };
 
-    appCtx?.socket?.emit("message", toSend);
+    socket.emit("message", toSend);
     setText("");
   };
 
@@ -82,7 +84,7 @@ export function MessageComposer() {
       <button
         className="grid size-11 shrink-0 place-items-center rounded-full bg-[#28583e] text-white transition hover:bg-[#214b39] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#28583e] disabled:cursor-default disabled:bg-[#c6d1c9] sm:size-12 sm:rounded-lg"
         type="button"
-        disabled={!text?.trim()}
+        disabled={!text.trim() || !isSocketConnected}
         aria-label="Send message"
         onClick={sendMessage}
       >
