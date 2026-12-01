@@ -21,9 +21,9 @@ function Home() {
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
   const ctx = useAppContext();
-  const connectedUsers = ctx?.users;
+  const users = ctx?.users;
 
-  const filteredUsers = connectedUsers?.filter((user) =>
+  const filteredUsers = users?.filter((user) =>
     `${user.name}`.toLowerCase().includes(query.toLowerCase()),
   );
 

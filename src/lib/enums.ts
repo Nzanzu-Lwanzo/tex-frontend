@@ -3,7 +3,7 @@ export enum APP_ENUM {
 }
 
 export enum QUERY_KEYS {
-  CONNECTED_USERS = "connected-users",
+  USERS = "all-users",
   CHAT_WITH = "chat-with",
   CHAT_MESSAGES = "chat-messages",
 }

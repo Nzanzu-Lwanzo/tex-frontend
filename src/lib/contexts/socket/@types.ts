@@ -5,6 +5,7 @@ import type { Socket } from "socket.io-client";
 export interface AppContextType {
   socket: Socket | undefined;
   device: IDeviceIdentifiers | undefined;
+  isConnected: boolean;
   setDevice: Dispatch<SetStateAction<AppContextType["device"]>>;
   users: IConnectedUser[];
 }

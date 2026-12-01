@@ -15,11 +15,11 @@ export default function AppContextProvider({
 
   // Fetch connected users
   const { data } = useQuery({
-    queryKey: [QUERY_KEYS.CONNECTED_USERS],
+    queryKey: [QUERY_KEYS.USERS],
     queryFn: async () => {
       if (!device) return null;
 
-      const response = await fetch(`${SERVER_URI}/api/connected`, {
+      const response = await fetch(`${SERVER_URI}/api/users`, {
         headers: {
           "X-Device-ID": device?.id,
         },
@@ -35,7 +35,13 @@ export default function AppContextProvider({
 
   return (
     <AppContext.Provider
-      value={{ socket: socketClient, device, setDevice, users: data || [] }}
+      value={{
+        socket: socketClient,
+        device,
+        isConnected,
+        setDevice,
+        users: data || [],
+      }}
     >
       {children}
     </AppContext.Provider>

@@ -32,22 +32,24 @@ const useSocket = () => {
     const onSocketDisconnect = () => setIsConnected(false);
     const onUserOnline = (data: IConnectedUser) => {
       queryClient.setQueryData<IConnectedUser[]>(
-        [QUERY_KEYS.CONNECTED_USERS],
+        [QUERY_KEYS.USERS],
         (users) => {
           if (!users) return users;
-          const exists = users.some((user) => user.id === data.id);
-          if (exists) return users;
-          return [data, ...users];
+          const idx = users.findIndex((user) => user.id === data.id);
+          if (idx === -1) return [data, ...users];
+          return users.toSpliced(idx, 1, { ...data, isConnected: true });
         },
       );
     };
 
     const onUserOffline = (data: IConnectedUser) => {
       queryClient.setQueryData<IConnectedUser[]>(
-        [QUERY_KEYS.CONNECTED_USERS],
+        [QUERY_KEYS.USERS],
         (users) => {
           if (!users) return users;
-          return users.filter((user) => user.id !== data.id);
+          const idx = users.findIndex((user) => user.id === data.id);
+          if (idx === -1) return users;
+          return users.toSpliced(idx, 1, { ...data, isConnected: false });
         },
       );
     };
