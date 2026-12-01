@@ -70,7 +70,7 @@ const useSocket = () => {
     };
   }, [device, queryClient]);
 
-  return { setDevice, device, isConnected, socketClient };
+  return { setDevice, device, isConnected, socketClient, setSocketClient };
 };
 
 export default useSocket;
