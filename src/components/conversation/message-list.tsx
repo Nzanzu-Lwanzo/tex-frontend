@@ -1,6 +1,7 @@
 import { useRef, useLayoutEffect } from "react";
 import type { IMessageReceived } from "#/lib/@types";
 import useAppContext from "#/lib/contexts/socket/use";
+import { formatMessageDate } from "#/lib/dates";
 
 export type MessageListProps = {
   messages: IMessageReceived[];
@@ -48,7 +49,7 @@ export function MessageList({ messages }: MessageListProps) {
                 {message.text}
               </div>
               <time className="px-1 text-[11px] text-[#929b95]">
-                {message.createdAt}
+                {formatMessageDate(message.createdAt)}
               </time>
             </div>
           </div>
