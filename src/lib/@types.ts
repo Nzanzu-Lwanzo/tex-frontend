@@ -18,3 +18,21 @@ export type IConnectedUser = {
   lastConnected: string;
   socketId: string;
 };
+
+export type IMessageToSend = {
+  // device of the sendee (must always be set)
+  sendee: {
+    id: string;
+    name: string;
+    socketId: string;
+  };
+  text: string;
+};
+
+export type IMessageReceived = {
+  id: string;
+  text: string;
+  senderID: string;
+  sendeeID: string;
+  createdAt: string;
+};
