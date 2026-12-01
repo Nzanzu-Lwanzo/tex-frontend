@@ -19,13 +19,18 @@ export function ConversationHeader({ user }: Props) {
       </Link>
       <UserAvatar
         initials={(user?.name || "TEX").substring(0, 2).toUpperCase()}
-        tone="mint"
+        tone={user?.isConnected ? "mint" : "rose"}
         className="size-11 rounded-full sm:size-10 sm:rounded-xl"
       />
       <div className="min-w-0 flex-1">
         <h1 className="m-0 truncate text-[15px] font-semibold text-[#26342a] sm:text-sm">
           {user?.name || "Tex User"}
         </h1>
+        <p
+          className={`m-0 mt-0.5 text-[11px] ${user?.isConnected ? "text-[#3d8558]" : "text-[#c64c4c]"}`}
+        >
+          {user?.isConnected ? "en ligne" : "hors ligne"}
+        </p>
       </div>
     </header>
   );

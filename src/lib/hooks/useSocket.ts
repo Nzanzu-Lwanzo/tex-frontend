@@ -31,6 +31,7 @@ const useSocket = () => {
     const onSocketConnect = () => setIsConnected(true);
     const onSocketDisconnect = () => setIsConnected(false);
     const onUserOnline = (data: IConnectedUser) => {
+      // List of users
       queryClient.setQueryData<IConnectedUser[]>(
         [QUERY_KEYS.USERS],
         (users) => {
@@ -40,9 +41,19 @@ const useSocket = () => {
           return users.toSpliced(idx, 1, { ...data, isConnected: true });
         },
       );
+
+      // Single user to chat with
+      queryClient.setQueryData<IConnectedUser>(
+        [QUERY_KEYS.CHAT_WITH, data.id],
+        (user) => {
+          if (!user) return data;
+          return { ...user, isConnected: true };
+        },
+      );
     };
 
     const onUserOffline = (data: IConnectedUser) => {
+      // List of users
       queryClient.setQueryData<IConnectedUser[]>(
         [QUERY_KEYS.USERS],
         (users) => {
@@ -50,6 +61,15 @@ const useSocket = () => {
           const idx = users.findIndex((user) => user.id === data.id);
           if (idx === -1) return users;
           return users.toSpliced(idx, 1, { ...data, isConnected: false });
+        },
+      );
+
+      // Single user to chat with
+      queryClient.setQueryData<IConnectedUser>(
+        [QUERY_KEYS.CHAT_WITH, data.id],
+        (user) => {
+          if (!user) return data;
+          return { ...user, isConnected: false };
         },
       );
     };
