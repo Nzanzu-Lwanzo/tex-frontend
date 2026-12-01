@@ -23,9 +23,8 @@ function Home() {
   const ctx = useAppContext();
   const users = ctx?.users;
 
-  const filteredUsers = users?.filter((user) =>
-    `${user.name}`.toLowerCase().includes(query.toLowerCase()),
-  );
+  const connectedUsers = users?.filter((user) => user.isConnected);
+  const count = connectedUsers?.length;
 
   return (
     <div className="min-h-dvh bg-[#f7f8f6] [background-image:linear-gradient(90deg,rgba(28,67,52,0.025)_1px,transparent_1px)] [background-size:80px_100%]">
@@ -41,11 +40,12 @@ function Home() {
               id="connected-heading"
               className="m-0 text-xs font-semibold text-[#46534b]"
             >
-              {filteredUsers?.length || 0} en ligne
+              {connectedUsers?.length || 0} utilisateur{count === 1 ? "" : "s"}{" "}
+              en ligne
             </h2>
           </div>
           <UserList
-            users={filteredUsers || []}
+            users={users || []}
             onStartChat={(user) =>
               navigate({
                 to: "/chat/$chatID",
