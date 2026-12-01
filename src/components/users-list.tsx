@@ -1,15 +1,12 @@
-import { ConnectedUserRow } from "./connected-user-row";
+import { UserRow } from "./user-row";
 import type { IConnectedUser } from "#/lib/@types";
 
-type ConnectedUserListProps = {
+type UserListProps = {
   users: IConnectedUser[];
   onStartChat: (user: IConnectedUser) => void;
 };
 
-export function ConnectedUserList({
-  users,
-  onStartChat,
-}: ConnectedUserListProps) {
+export function UserList({ users, onStartChat }: UserListProps) {
   if (users.length === 0) {
     return (
       <p className="py-8 text-center text-[13px] text-[#828b85]">
@@ -21,7 +18,7 @@ export function ConnectedUserList({
   return (
     <ul className="m-0 list-none p-0">
       {users.map((user) => (
-        <ConnectedUserRow key={user.id} user={user} onStartChat={onStartChat} />
+        <UserRow key={user.id} user={user} onStartChat={onStartChat} />
       ))}
     </ul>
   );

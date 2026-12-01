@@ -2,8 +2,8 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { AppHeader } from "../components/app-header";
-import { ConnectedUserSearch } from "../components/connected-user-search";
-import { ConnectedUserList } from "#/components/connected-users-list";
+import { UserSearch } from "../components/user-search";
+import { UserList } from "#/components/users-list";
 import { PeoplePageHeading } from "../components/people-page-heading";
 import { getDeviceIdentity } from "#/lib/helpers";
 import useAppContext from "#/lib/contexts/socket/use";
@@ -33,7 +33,7 @@ function Home() {
 
       <main className="mx-auto w-full max-w-[45rem] px-4 py-7 sm:px-6 sm:py-12 lg:px-0 lg:py-[4.3rem]">
         <PeoplePageHeading />
-        <ConnectedUserSearch query={query} onQueryChange={setQuery} />
+        <UserSearch query={query} onQueryChange={setQuery} />
 
         <section className="mt-[37px]" aria-labelledby="connected-heading">
           <div className="flex items-center justify-between border-b border-[#e2e7e2] pb-3">
@@ -44,7 +44,7 @@ function Home() {
               {filteredUsers?.length || 0} en ligne
             </h2>
           </div>
-          <ConnectedUserList
+          <UserList
             users={filteredUsers || []}
             onStartChat={(user) =>
               navigate({

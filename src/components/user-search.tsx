@@ -1,14 +1,11 @@
 import { Search } from "iconoir-react";
 
-type ConnectedUserSearchProps = {
+type UserSearchProps = {
   query: string;
   onQueryChange: (query: string) => void;
 };
 
-export function ConnectedUserSearch({
-  query,
-  onQueryChange,
-}: ConnectedUserSearchProps) {
+export function UserSearch({ query, onQueryChange }: UserSearchProps) {
   return (
     <label className="flex h-[46px] items-center gap-[11px] rounded-[7px] border border-[#e1e6e1] bg-white px-3 text-[#8a948d] transition focus-within:border-[#6a9278] focus-within:ring-[3px] focus-within:ring-[#437756]/10">
       <Search className="size-[17px] shrink-0" aria-hidden="true" />

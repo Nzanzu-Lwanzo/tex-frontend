@@ -2,12 +2,12 @@ import { ChatBubbleEmpty } from "iconoir-react";
 import type { IConnectedUser } from "#/lib/@types";
 import { UserAvatar } from "./user-avatar";
 
-type ConnectedUserRowProps = {
+type UserRowProps = {
   user: IConnectedUser;
   onStartChat: (user: IConnectedUser) => void;
 };
 
-export function ConnectedUserRow({ user, onStartChat }: ConnectedUserRowProps) {
+export function UserRow({ user, onStartChat }: UserRowProps) {
   return (
     <li className="flex min-h-[74px] items-center gap-3 border-b border-[#e8ebe8] sm:min-h-[82px] sm:gap-[14px]">
       <UserAvatar
