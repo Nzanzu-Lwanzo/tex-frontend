@@ -36,8 +36,7 @@ export default function ChatContextProvider({
             `${SERVER_URI}/api/chat/${chatID}/messages`,
           );
           return (await response.json()) as IMessageReceived[];
-        },
-        staleTime: Infinity,
+        }
       },
     ],
   });
