@@ -18,7 +18,7 @@ export function AppHeader() {
       <a
         className="inline-flex items-center gap-2.5 text-[21px] font-bold text-[#1d392d] no-underline"
         href="/"
-        aria-label="Tex home"
+        aria-label="Accueil Tex"
       >
         <span className="grid size-[31px] place-items-center rounded-[9px] bg-[#214b39] text-white">
           <ChatBubbleEmpty className="size-[18px]" aria-hidden="true" />

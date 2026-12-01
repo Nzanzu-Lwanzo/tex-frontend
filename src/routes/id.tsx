@@ -45,11 +45,11 @@ function RouteComponent() {
         <section className="w-full max-w-[27rem] rounded-2xl border border-[#e5e9e4] bg-white p-6 shadow-[0_18px_60px_rgba(27,51,36,0.07)] sm:p-9">
           <form onSubmit={(event) => event.preventDefault()}>
             <h1 className="m-0 text-[27px] leading-tight font-semibold tracking-[-0.03em] text-[#1e2c24] sm:text-[30px]">
-              What should people call you?
+              Comment souhaitez-vous que l’on vous appelle ?
             </h1>
             <p className="mt-3 mb-0 text-sm leading-6 text-[#748078]">
-              Add a name before joining the conversation. We’ll use it to
-              identify you to other people on Tex.
+              Ajoutez un nom. Il permettra aux autres utilisateurs de vous
+              reconnaître sur Tex.
             </p>
 
             <div className="mt-8">
@@ -57,7 +57,7 @@ function RouteComponent() {
                 className="mb-2 block text-xs font-semibold text-[#46534b]"
                 htmlFor="display-name"
               >
-                Your name
+                Votre nom
               </label>
               <input
                 className="h-12 w-full rounded-lg border border-[#dfe5df] bg-white px-3.5 text-sm text-[#27332b] outline-none transition placeholder:text-[#a0a9a2] focus:border-[#6a9278] focus:ring-[3px] focus:ring-[#437756]/10"
@@ -65,7 +65,7 @@ function RouteComponent() {
                 name="name"
                 type="text"
                 autoComplete="name"
-                placeholder="e.g. Alex Morgan"
+                placeholder="Ex. : Basquiat Picasso"
                 value={deviceName}
                 onChange={(event) => setDeviceName(event.target.value)}
               />
@@ -78,7 +78,7 @@ function RouteComponent() {
                 onClick={() => setDeviceID(v4())}
                 disabled={Boolean(deviceID)}
               >
-                Generate device ID
+                Générer un identifiant
                 <span aria-hidden="true">→</span>
               </button>
             )}
@@ -90,13 +90,14 @@ function RouteComponent() {
                 type="submit"
                 onClick={saveDeviceInfo}
               >
-                Continue
+                Continuer
                 <span aria-hidden="true">→</span>
               </button>
             )}
 
             <p className="mt-5 mb-0 text-center text-xs leading-5 text-[#929b94]">
-              A unique device ID helps keep your identity with this device.
+              Un identifiant unique permet de conserver votre identité sur cet
+              appareil.
             </p>
           </form>
         </section>
