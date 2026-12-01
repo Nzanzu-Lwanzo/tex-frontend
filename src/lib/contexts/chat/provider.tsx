@@ -1,7 +1,7 @@
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { ChatContext } from "./context";
 import type { IConnectedUser, IMessageReceived } from "#/lib/@types";
-import { useQueries } from "@tanstack/react-query";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { QUERY_KEYS } from "#/lib/enums";
 import { SERVER_URI } from "#/lib/constants";
 import useAppContext from "../socket/use";
@@ -15,6 +15,7 @@ export default function ChatContextProvider({
   chatID: string;
 }) {
   const ctx = useAppContext();
+  const queryClient = useQueryClient();
 
   const [{ data: chatWith }, { data: messages }] = useQueries({
     queries: [
@@ -41,7 +42,25 @@ export default function ChatContextProvider({
     ],
   });
 
-  console.log(chatWith, messages);
+  useEffect(() => {
+    const socket = ctx?.socket;
+
+    const receiveMessage = (message: IMessageReceived) => {
+      queryClient.setQueryData<IMessageReceived[]>(
+        [QUERY_KEYS.CHAT_MESSAGES, chatID],
+        (messages) => {
+          if (!messages) return [message];
+          return [...messages, message];
+        },
+      );
+    };
+
+    socket?.on("message", receiveMessage);
+
+    return () => {
+      socket?.removeListener("message", receiveMessage);
+    };
+  }, [ctx?.socket, queryClient, chatID]);
 
   return (
     <ChatContext.Provider
