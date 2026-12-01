@@ -27,6 +27,7 @@ export type IMessageToSend = {
     socketId: string;
   };
   text: string;
+  id: string;
 };
 
 export type IMessageReceived = {

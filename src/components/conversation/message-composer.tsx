@@ -1,24 +1,67 @@
 import { SendDiagonal } from "iconoir-react";
 import { useState } from "react";
-import type { IMessageToSend } from "#/lib/@types";
+import type { IMessageReceived, IMessageToSend } from "#/lib/@types";
 import useAppContext from "#/lib/contexts/socket/use";
 import useChatContext from "#/lib/contexts/chat/use";
+import { useQueryClient } from "@tanstack/react-query";
+import { QUERY_KEYS } from "#/lib/enums";
+import { v4 } from "uuid";
 
 export function MessageComposer() {
   const appCtx = useAppContext();
   const chatCtx = useChatContext();
-  const user = chatCtx?.chatWith;
+
+  const user = appCtx?.device;
+  const chatWith = chatCtx?.chatWith;
+  const queryClient = useQueryClient();
   const [text, setText] = useState<string | undefined>();
 
   const sendMessage = () => {
-    if (!text || !user) return;
+    // DEBUG
+    console.table({
+      text: text?.substring(0, 10),
+      user: user?.id,
+      chatWith: chatWith?.id,
+      chatID: chatCtx?.chatID,
+    });
 
+    if (!text || !user || !chatWith || !chatCtx.chatID) return;
+    const msgID = v4();
+
+    // Optimistic update
+    queryClient.setQueryData<IMessageReceived[]>(
+      [QUERY_KEYS.CHAT_MESSAGES, chatCtx?.chatID],
+      (messages) => {
+        const optMsg: IMessageReceived = {
+          id: msgID, // Send this same id to the server
+          text,
+          sendeeID: chatWith.id,
+          senderID: user.id,
+          createdAt: new Date().toString(),
+        };
+
+        if (!messages) return [optMsg];
+
+        return [...messages, optMsg];
+      },
+    );
+
+    /**
+     * WHY IS THE MESSAGE ID GENERATED CLIENT SIDE ?
+     *
+     * Suppose we send a message. Later on, when receiving a response from the server,
+     * we'll need to target it so we can remove it or replace it.
+     *
+     * Since we're doing an optimistic update, there's no way to target specific messages
+     * but to give them ids that are guaranteed to remain the same.
+     */
     const toSend: IMessageToSend = {
+      id: msgID,
       text,
       sendee: {
-        id: user.id,
-        name: user.name,
-        socketId: user.socketId,
+        id: chatWith.id,
+        name: chatWith.name,
+        socketId: chatWith.socketId,
       },
     };
 
