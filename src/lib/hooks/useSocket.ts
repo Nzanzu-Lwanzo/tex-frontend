@@ -36,6 +36,8 @@ const useSocket = () => {
         [QUERY_KEYS.CONNECTED_USERS],
         (users) => {
           if (!users) return users;
+          const exists = users.some((user) => user.id === data.id);
+          if (exists) return users;
           return [data, ...users];
         },
       );
