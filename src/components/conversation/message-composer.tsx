@@ -14,7 +14,7 @@ export function MessageComposer() {
   const user = appCtx?.device;
   const chatWith = chatCtx?.chatWith;
   const queryClient = useQueryClient();
-  const [text, setText] = useState<string | undefined>();
+  const [text, setText] = useState("");
 
   const sendMessage = () => {
     // DEBUG
@@ -66,7 +66,7 @@ export function MessageComposer() {
     };
 
     appCtx?.socket?.emit("message", toSend);
-    setText(undefined);
+    setText("");
   };
 
   return (
