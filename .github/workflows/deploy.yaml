@@ -24,7 +24,7 @@ jobs:
 
             - name: Build Docker image
               run: |
-                  docker build -t ${{ secrets.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }}
+                  docker build -t ${{ secrets.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }} .
 
             - name: Push Docker image
               run: docker push ${{ secrets.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }}
