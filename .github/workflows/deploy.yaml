@@ -24,7 +24,7 @@ jobs:
 
             - name: Build Docker image
               run: |
-                  docker build --build-arg VITE_SERVER_URI=${{ vars.SERVER_URI }} -t ${{ secrets.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }} .
+                  docker build --build-arg SERVER_URI=${{ vars.SERVER_URI }} -t ${{ secrets.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }} .
 
             - name: Push Docker image
               run: docker push ${{ secrets.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }}
