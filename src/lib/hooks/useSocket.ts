@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import type { IConnectedUser, IDeviceIdentifiers } from "../@types";
 import { getDeviceIdentity } from "../helpers";
 import { io, type Socket } from "socket.io-client";
-import { SERVER_URI } from "../constants";
+import { VITE_SERVER_URI } from "../constants";
 import { useQueryClient } from "@tanstack/react-query";
 import { QUERY_KEYS } from "../enums";
 
@@ -23,7 +23,7 @@ const useSocket = () => {
   useEffect(() => {
     if (!device) return;
 
-    const client = io(SERVER_URI, {
+    const client = io(VITE_SERVER_URI, {
       autoConnect: false,
       auth: { id: device.id, name: device.name },
     });

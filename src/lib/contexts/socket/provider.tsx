@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { AppContext } from "./context";
-import { SERVER_URI } from "#/lib/constants";
+import { VITE_SERVER_URI } from "#/lib/constants";
 import type { IConnectedUser } from "#/lib/@types";
 import { useQuery } from "@tanstack/react-query";
 import { QUERY_KEYS } from "#/lib/enums";
@@ -19,7 +19,7 @@ export default function AppContextProvider({
     queryFn: async () => {
       if (!device) return null;
 
-      const response = await fetch(`${SERVER_URI}/api/users`, {
+      const response = await fetch(`${VITE_SERVER_URI}/api/users`, {
         headers: {
           "X-Device-ID": device?.id,
         },

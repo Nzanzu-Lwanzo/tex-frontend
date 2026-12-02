@@ -1,1 +1,2 @@
-export const SERVER_URI = "http://localhost:5500";
+export const VITE_SERVER_URI = import.meta.env.VITE_SERVER_URI;
+console.log(VITE_SERVER_URI);

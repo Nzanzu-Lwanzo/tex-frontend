@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { APP_ENUM, MUTATION_KEYS } from "../enums";
-import { SERVER_URI } from "../constants";
+import { VITE_SERVER_URI } from "../constants";
 import type { IConnectedUser, IDeviceIdentifiers } from "../@types";
 import { useNavigate } from "@tanstack/react-router";
 import { saveOnDevice } from "../storage";
@@ -13,7 +13,7 @@ const useRegisterDevice = () => {
   const { data, mutate } = useMutation({
     mutationKey: [MUTATION_KEYS.REGISTER_DEVICE],
     mutationFn: async (data: { id: string; name: string }) => {
-      const response = await fetch(`${SERVER_URI}/api/register`, {
+      const response = await fetch(`${VITE_SERVER_URI}/api/register`, {
         method: "POST",
         body: JSON.stringify(data),
         headers: {
