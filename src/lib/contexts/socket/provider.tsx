@@ -30,7 +30,6 @@ export default function AppContextProvider({
       return (await response.json()) as IConnectedUser[];
     },
     enabled: isConnected,
-    staleTime: 15 * 60 * 60 * 1000,
   });
 
   return (
