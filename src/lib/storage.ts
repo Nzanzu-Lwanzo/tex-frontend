@@ -10,3 +10,7 @@ export const getFromDevice = <T>(key: string) => {
   if (!json) return;
   return JSON.parse(json) as unknown as T;
 };
+
+export const deleteFromDevice = (key: string) => {
+  void localStorage.removeItem(key);
+};

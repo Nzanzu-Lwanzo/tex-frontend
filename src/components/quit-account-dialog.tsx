@@ -1,3 +1,7 @@
+import useAppContext from "#/lib/contexts/socket/use";
+import { APP_ENUM } from "#/lib/enums";
+import { deleteFromDevice } from "#/lib/storage";
+import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
 type QuitAccountDialogProps = {
@@ -7,6 +11,8 @@ type QuitAccountDialogProps = {
 
 export function QuitAccountDialog({ isOpen, onClose }: QuitAccountDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const appCtx = useAppContext();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -20,7 +26,10 @@ export function QuitAccountDialog({ isOpen, onClose }: QuitAccountDialogProps) {
   }, [isOpen]);
 
   const handleConfirmQuit = () => {
-    // TODO: Add account and message deletion logic.
+    deleteFromDevice(APP_ENUM.DEVICE_IDENTIFIERS);
+    appCtx?.setDevice(undefined);
+    appCtx?.socket?.disconnect();
+    navigate({ to: "/id" });
   };
 
   return (
