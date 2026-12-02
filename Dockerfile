@@ -14,6 +14,17 @@ RUN --mount=type=cache,target=/root/.npm npm ci
 
 COPY . .
 
+# VITE_SERVER_URI is needed at build time because when Vite builds a React project
+# it replaces all the VITE_* env variables with their values.
+# So, these must be available at build time.
+# We store the SERVER_URI in the Github variables of the repository
+# then, when building the image in the pipeline, we reference it the following way :
+# --build-arg VITE_SERVER_URI=${{ vars.SERVER_URI }}
+# it thus gets passed as an argument and from here to add it as an env variable
+# so import.meta.env.VITE_SERVER_URI finds a value
+ARG VITE_SERVER_URI
+ENV VITE_SERVER_URI=${VITE_SERVER_URI}
+
 RUN npm run build
 
 # =========================================
