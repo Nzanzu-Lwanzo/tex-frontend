@@ -1,5 +1,6 @@
 import useAppContext from "#/lib/contexts/socket/use";
 import { APP_ENUM } from "#/lib/enums";
+import useUnregisterDevice from "#/lib/hooks/useUnregisterDevice";
 import { deleteFromDevice } from "#/lib/storage";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
@@ -13,6 +14,7 @@ export function QuitAccountDialog({ isOpen, onClose }: QuitAccountDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const appCtx = useAppContext();
   const navigate = useNavigate();
+  const { mutateAsync } = useUnregisterDevice();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -25,7 +27,10 @@ export function QuitAccountDialog({ isOpen, onClose }: QuitAccountDialogProps) {
     }
   }, [isOpen]);
 
-  const handleConfirmQuit = () => {
+  const handleConfirmQuit = async () => {
+    const deleted = await mutateAsync();
+    if (!deleted.ok) return;
+
     deleteFromDevice(APP_ENUM.DEVICE_IDENTIFIERS);
     appCtx?.setDevice(undefined);
     appCtx?.socket?.disconnect();
