@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft } from "iconoir-react";
 import { UserAvatar } from "../user-avatar";
 import type { IConnectedUser } from "#/lib/@types";
+import { getInitials } from "#/lib/helpers";
 
 interface Props {
   user: IConnectedUser | undefined;
@@ -18,7 +19,7 @@ export function ConversationHeader({ user }: Props) {
         <ArrowLeft className="size-[18px]" aria-hidden="true" />
       </Link>
       <UserAvatar
-        initials={(user?.name || "TEX").substring(0, 2).toUpperCase()}
+        initials={getInitials(user?.name || "Basquiat Picasso")}
         tone={user?.isConnected ? "mint" : "rose"}
         className="size-11 rounded-full sm:size-10 sm:rounded-xl"
       />

@@ -1,6 +1,7 @@
 import { ChatBubbleEmpty } from "iconoir-react";
 import type { IConnectedUser } from "#/lib/@types";
 import { UserAvatar } from "./user-avatar";
+import { getInitials } from "#/lib/helpers";
 
 type UserRowProps = {
   user: IConnectedUser;
@@ -11,7 +12,7 @@ export function UserRow({ user, onStartChat }: UserRowProps) {
   return (
     <li className="flex min-h-[74px] items-center gap-3 border-b border-[#e8ebe8] sm:min-h-[82px] sm:gap-[14px]">
       <UserAvatar
-        initials={user.name.substring(0, 2).toUpperCase()}
+        initials={getInitials(user.name)}
         tone={user.isConnected ? "mint" : "rose"}
         className="size-11 rounded-full sm:size-[43px] sm:rounded-[13px]"
       />

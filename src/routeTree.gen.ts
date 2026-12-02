@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as IdRouteImport } from './routes/id'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ChatChatIDRouteImport } from './routes/chat.$chatID'
 
 const IndexRoute = IndexRouteImport.update({
@@ -23,6 +24,11 @@ const IdRoute = IdRouteImport.update({
   path: '/id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChatChatIDRoute = ChatChatIDRouteImport.update({
   id: '/chat/$chatID',
   path: '/chat/$chatID',
@@ -32,30 +38,34 @@ const ChatChatIDRoute = ChatChatIDRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/id': typeof IdRoute
+  '/settings': typeof SettingsRoute
   '/chat/$chatID': typeof ChatChatIDRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/id': typeof IdRoute
+  '/settings': typeof SettingsRoute
   '/chat/$chatID': typeof ChatChatIDRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/id': typeof IdRoute
+  '/settings': typeof SettingsRoute
   '/chat/$chatID': typeof ChatChatIDRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/id' | '/chat/$chatID'
+  fullPaths: '/' | '/id' | '/settings' | '/chat/$chatID'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/id' | '/chat/$chatID'
-  id: '__root__' | '/' | '/id' | '/chat/$chatID'
+  to: '/' | '/id' | '/settings' | '/chat/$chatID'
+  id: '__root__' | '/' | '/id' | '/settings' | '/chat/$chatID'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   IdRoute: typeof IdRoute
+  SettingsRoute: typeof SettingsRoute
   ChatChatIDRoute: typeof ChatChatIDRoute
 }
 
@@ -75,6 +85,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/chat/$chatID': {
       id: '/chat/$chatID'
       path: '/chat/$chatID'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   IdRoute: IdRoute,
+  SettingsRoute: SettingsRoute,
   ChatChatIDRoute: ChatChatIDRoute,
 }
 export const routeTree = rootRouteImport
