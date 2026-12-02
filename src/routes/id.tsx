@@ -3,6 +3,7 @@ import type { IDeviceIdentifiers } from "#/lib/@types";
 import useAppContext from "#/lib/contexts/socket/use";
 import { APP_ENUM } from "#/lib/enums";
 import { getDeviceIdentity } from "#/lib/helpers";
+import useRegisterDevice from "#/lib/hooks/useRegisterDevice";
 import { saveOnDevice } from "#/lib/storage";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -22,6 +23,7 @@ function RouteComponent() {
   const [deviceID, setDeviceID] = useState<string | undefined>();
   const navigate = useNavigate();
   const ctx = useAppContext();
+  const { mutateAsync } = useRegisterDevice();
 
   const saveDeviceInfo = async () => {
     if (!deviceName || !deviceID) return;
@@ -30,6 +32,9 @@ function RouteComponent() {
       id: deviceID,
       name: deviceName,
     };
+
+    const saved = await mutateAsync(device);
+    if (!saved) return;
 
     saveOnDevice<IDeviceIdentifiers>(APP_ENUM.DEVICE_IDENTIFIERS, device);
     ctx?.setDevice(device);

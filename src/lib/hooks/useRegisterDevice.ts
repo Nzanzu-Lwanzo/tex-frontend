@@ -10,7 +10,7 @@ const useRegisterDevice = () => {
   const { setDevice } = useSocket();
   const navigate = useNavigate();
 
-  const { data, mutate } = useMutation({
+  const { data, mutateAsync } = useMutation({
     mutationKey: [MUTATION_KEYS.REGISTER_DEVICE],
     mutationFn: async (data: { id: string; name: string }) => {
       const response = await fetch(`${VITE_SERVER_URI}/api/register`, {
@@ -38,7 +38,7 @@ const useRegisterDevice = () => {
     },
   });
 
-  return { data, mutate };
+  return { data, mutateAsync };
 };
 
 export default useRegisterDevice;
