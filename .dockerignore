@@ -1,6 +1,8 @@
 .husky
 .tanstack
 .vscode
+.env
+.env.example
 node_modules
 biome.json
 README.md
