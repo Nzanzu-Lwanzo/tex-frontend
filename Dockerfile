@@ -35,8 +35,8 @@ RUN --mount=type=cache,target=/root/.npm npm install serve@^14.2.6 --omit=dev
 # Run the container as a non-root user for security best practices
 USER node
 
-# Expose port 3000 (the same port configured in "serve -l 3000")
-EXPOSE 3000
+# Expose port 5173 (the same port configured in "serve -l 5173")
+EXPOSE 5173
 
 # Run `serve` directly to serve the built app
-CMD ["npx", "serve", "-s", "dist", "-l", "3000"]
+CMD ["npx", "serve", "-s", "dist", "-l", "5173"]
