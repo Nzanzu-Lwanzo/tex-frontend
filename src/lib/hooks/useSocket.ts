@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import type { IConnectedUser, IDeviceIdentifiers } from "../@types";
+import type {
+  IConnectedUser,
+  IDeviceIdentifiers,
+  IMessageReceived,
+} from "../@types";
 import { getDeviceIdentity } from "../helpers";
 import { io, type Socket } from "socket.io-client";
 import { VITE_SERVER_URI } from "../constants";
@@ -74,10 +78,22 @@ const useSocket = () => {
       );
     };
 
+    const onUserLeft = ({ deviceID }: { deviceID: string }) => {
+      // Remove from users list
+      queryClient.setQueryData<IConnectedUser[]>(
+        [QUERY_KEYS.USERS],
+        (users) => {
+          if (!users) return users;
+          return users.filter((user) => user.id !== deviceID);
+        },
+      );
+    };
+
     client.on("connect", onSocketConnect);
     client.on("disconnect", onSocketDisconnect);
     client.on("useronline", onUserOnline);
     client.on("useroffline", onUserOffline);
+    client.on("userleft", onUserLeft);
 
     setSocketClient(client);
     client.connect();
@@ -87,6 +103,7 @@ const useSocket = () => {
       client.off("disconnect", onSocketDisconnect);
       client.off("useronline", onUserOnline);
       client.off("useroffline", onUserOffline);
+      client.off("userleft", onUserLeft);
       client.disconnect();
     };
   }, [device, queryClient]);

@@ -54,10 +54,43 @@ export default function ChatContextProvider({
       );
     };
 
+    const onUserLeft = ({ deviceID }: { deviceID: string }) => {
+      // Remove from users list
+      queryClient.setQueryData<IConnectedUser[]>(
+        [QUERY_KEYS.USERS],
+        (users) => {
+          if (!users) return users;
+          return users.filter((user) => user.id !== deviceID);
+        },
+      );
+
+      if (chatID) {
+        // Mark user as disconnected
+        queryClient.setQueryData<IConnectedUser>(
+          [QUERY_KEYS.CHAT_WITH, chatID],
+          (chatWith) => {
+            if (!chatWith) return chatWith;
+            return { ...chatWith, isConnected: false };
+          },
+        );
+
+        // Delete all the messages sent by that user
+        queryClient.setQueryData<IMessageReceived[]>(
+          [QUERY_KEYS.CHAT_MESSAGES, chatID],
+          (messages) => {
+            if (!messages) return messages;
+            return messages.filter((message) => message.senderID !== chatID);
+          },
+        );
+      }
+    };
+
     socket?.on("message", receiveMessage);
+    socket?.on("userleft", onUserLeft);
 
     return () => {
       socket?.removeListener("message", receiveMessage);
+      socket?.off("userleft", onUserLeft);
     };
   }, [ctx?.socket, queryClient, chatID]);
 
