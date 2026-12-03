@@ -1,11 +1,7 @@
 import { AppHeader } from "#/components/app-header";
-import type { IDeviceIdentifiers } from "#/lib/@types";
-import useAppContext from "#/lib/contexts/socket/use";
-import { APP_ENUM } from "#/lib/enums";
 import { getDeviceIdentity } from "#/lib/helpers";
 import useRegisterDevice from "#/lib/hooks/useRegisterDevice";
-import { saveOnDevice } from "#/lib/storage";
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { v4 } from "uuid";
 
@@ -21,25 +17,15 @@ export const Route = createFileRoute("/id")({
 function RouteComponent() {
   const [deviceName, setDeviceName] = useState<string | undefined>();
   const [deviceID, setDeviceID] = useState<string | undefined>();
-  const navigate = useNavigate();
-  const ctx = useAppContext();
-  const { mutateAsync } = useRegisterDevice();
+  const { mutate: registerDevice, isPending } = useRegisterDevice();
 
-  const saveDeviceInfo = async () => {
+  const saveDeviceInfo = () => {
     if (!deviceName || !deviceID) return;
 
-    const device = {
+    registerDevice({
       id: deviceID,
       name: deviceName,
-    };
-
-    const saved = await mutateAsync(device);
-    if (!saved) return;
-
-    saveOnDevice<IDeviceIdentifiers>(APP_ENUM.DEVICE_IDENTIFIERS, device);
-    ctx?.setDevice(device);
-
-    return await navigate({ to: "/" });
+    });
   };
 
   return (
@@ -94,8 +80,9 @@ function RouteComponent() {
                 className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#24523b] px-4 text-sm font-semibold text-white transition hover:bg-[#1d4431] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#477956]"
                 type="submit"
                 onClick={saveDeviceInfo}
+                disabled={isPending}
               >
-                Continuer
+                {isPending ? "Création du compte..." : "Continuer"}
                 <span aria-hidden="true">→</span>
               </button>
             )}

@@ -1,14 +1,11 @@
 import { useEffect, useState } from "react";
-import type {
-  IConnectedUser,
-  IDeviceIdentifiers,
-  IMessageReceived,
-} from "../@types";
+import type { IConnectedUser, IDeviceIdentifiers } from "../@types";
 import { getDeviceIdentity } from "../helpers";
 import { io, type Socket } from "socket.io-client";
 import { VITE_SERVER_URI } from "../constants";
 import { useQueryClient } from "@tanstack/react-query";
 import { QUERY_KEYS } from "../enums";
+import { toast } from "react-fox-toast";
 
 const useSocket = () => {
   const [device, setDevice] = useState<IDeviceIdentifiers | undefined>(() =>
@@ -32,8 +29,33 @@ const useSocket = () => {
       auth: { id: device.id, name: device.name },
     });
 
-    const onSocketConnect = () => setIsConnected(true);
-    const onSocketDisconnect = () => setIsConnected(false);
+    let hasConnected = false;
+    let connectionIssueNotified = false;
+
+    const onSocketConnect = () => {
+      setIsConnected(true);
+      hasConnected = true;
+
+      if (connectionIssueNotified) {
+        toast.success("Connexion rétablie.");
+        connectionIssueNotified = false;
+      }
+    };
+    const onSocketDisconnect = (reason: string) => {
+      setIsConnected(false);
+
+      if (hasConnected && reason !== "io client disconnect") {
+        connectionIssueNotified = true;
+        toast.error("Connexion interrompue. Tentative de reconnexion...");
+      }
+    };
+    const onSocketConnectError = () => {
+      if (connectionIssueNotified) return;
+      connectionIssueNotified = true;
+      toast.error(
+        "Impossible de joindre le serveur.",
+      );
+    };
     const onUserOnline = (data: IConnectedUser) => {
       // List of users
       queryClient.setQueryData<IConnectedUser[]>(
@@ -91,6 +113,7 @@ const useSocket = () => {
 
     client.on("connect", onSocketConnect);
     client.on("disconnect", onSocketDisconnect);
+    client.on("connect_error", onSocketConnectError);
     client.on("useronline", onUserOnline);
     client.on("useroffline", onUserOffline);
     client.on("userleft", onUserLeft);
@@ -101,6 +124,7 @@ const useSocket = () => {
     return () => {
       client.off("connect", onSocketConnect);
       client.off("disconnect", onSocketDisconnect);
+      client.off("connect_error", onSocketConnectError);
       client.off("useronline", onUserOnline);
       client.off("useroffline", onUserOffline);
       client.off("userleft", onUserLeft);

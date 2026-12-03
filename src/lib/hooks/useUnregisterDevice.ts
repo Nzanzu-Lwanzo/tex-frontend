@@ -5,12 +5,13 @@ import { fetchWithCreds } from "../fetcher";
 import { VITE_SERVER_URI } from "../constants";
 import { deleteFromDevice } from "../storage";
 import { useNavigate } from "@tanstack/react-router";
+import { toast } from "react-fox-toast";
 
 const useUnregisterDevice = () => {
   const appCtx = useAppContext();
   const navigate = useNavigate();
 
-  const { data, mutateAsync } = useMutation({
+  const { data, mutate, isPending } = useMutation({
     mutationKey: [MUTATION_KEYS.UNREGISTER_DEVICE, appCtx?.device?.id],
     mutationFn: async () => {
       const response = await fetchWithCreds(
@@ -22,15 +23,15 @@ const useUnregisterDevice = () => {
       return { ok: true };
     },
     onSuccess: () => {
+      toast.success("Votre compte et vos messages ont été supprimés.");
       appCtx?.socket?.disconnect();
       deleteFromDevice(APP_ENUM.DEVICE_IDENTIFIERS);
       appCtx?.setDevice(undefined);
-      appCtx?.socket?.disconnect();
       navigate({ to: "/id" });
     },
   });
 
-  return { data, mutateAsync };
+  return { data, mutate, isPending };
 };
 
 export default useUnregisterDevice;

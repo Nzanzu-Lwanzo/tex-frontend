@@ -8,7 +8,7 @@ type QuitAccountDialogProps = {
 
 export function QuitAccountDialog({ isOpen, onClose }: QuitAccountDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const { mutateAsync } = useUnregisterDevice();
+  const { mutate, isPending } = useUnregisterDevice();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -21,7 +21,7 @@ export function QuitAccountDialog({ isOpen, onClose }: QuitAccountDialogProps) {
     }
   }, [isOpen]);
 
-  const handleConfirmQuit = async () => await mutateAsync();
+  const handleConfirmQuit = () => mutate();
 
   return (
     <dialog
@@ -61,8 +61,9 @@ export function QuitAccountDialog({ isOpen, onClose }: QuitAccountDialogProps) {
             className="min-h-11 rounded-lg bg-[#a33c36] px-4 text-sm font-semibold text-white transition hover:bg-[#87312c] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a33c36]"
             type="button"
             onClick={handleConfirmQuit}
+            disabled={isPending}
           >
-            Confirmer
+            {isPending ? "Suppression..." : "Confirmer"}
           </button>
         </div>
       </div>

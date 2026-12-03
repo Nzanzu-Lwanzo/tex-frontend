@@ -25,7 +25,7 @@ export default function AppContextProvider({
         },
       });
 
-      if (!response.ok) return null;
+      if (!response.ok) throw new Error("USERS_FETCH_FAILED");
 
       return (await response.json()) as IConnectedUser[];
     },

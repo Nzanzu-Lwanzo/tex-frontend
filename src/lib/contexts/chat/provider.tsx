@@ -25,6 +25,7 @@ export default function ChatContextProvider({
           const response = await fetchWithCreds(
             `${VITE_SERVER_URI}/api/device/${chatID}`,
           );
+          if (!response.ok) throw new Error("CHAT_USER_FETCH_FAILED");
           return (await response.json()) as IConnectedUser;
         },
         placeholderData: ctx?.users.find((user) => user.id === chatID),
@@ -35,6 +36,7 @@ export default function ChatContextProvider({
           const response = await fetchWithCreds(
             `${VITE_SERVER_URI}/api/chat/${chatID}/messages`,
           );
+          if (!response.ok) throw new Error("CHAT_MESSAGES_FETCH_FAILED");
           return (await response.json()) as IMessageReceived[];
         },
       },

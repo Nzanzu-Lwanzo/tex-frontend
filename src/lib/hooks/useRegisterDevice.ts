@@ -5,12 +5,13 @@ import type { IConnectedUser, IDeviceIdentifiers } from "../@types";
 import { useNavigate } from "@tanstack/react-router";
 import { saveOnDevice } from "../storage";
 import useSocket from "./useSocket";
+import { toast } from "react-fox-toast";
 
 const useRegisterDevice = () => {
   const { setDevice } = useSocket();
   const navigate = useNavigate();
 
-  const { data, mutateAsync } = useMutation({
+  const { data, mutate, isPending } = useMutation({
     mutationKey: [MUTATION_KEYS.REGISTER_DEVICE],
     mutationFn: async (data: { id: string; name: string }) => {
       const response = await fetch(`${VITE_SERVER_URI}/api/register`, {
@@ -29,6 +30,7 @@ const useRegisterDevice = () => {
       >;
     },
     onSuccess({ id, name }) {
+      toast.success("Votre compte a été créé.");
       setDevice({ id, name });
       saveOnDevice<IDeviceIdentifiers>(APP_ENUM.DEVICE_IDENTIFIERS, {
         id,
@@ -38,7 +40,7 @@ const useRegisterDevice = () => {
     },
   });
 
-  return { data, mutateAsync };
+  return { data, mutate, isPending };
 };
 
 export default useRegisterDevice;
