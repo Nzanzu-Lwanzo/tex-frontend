@@ -22,3 +22,28 @@
 		color: inherit;
 	}
 }
+
+.conversation-scrollbar {
+	scrollbar-color: #a5b6a8 transparent;
+	scrollbar-width: thin;
+}
+
+.conversation-scrollbar::-webkit-scrollbar {
+	width: 8px;
+}
+
+.conversation-scrollbar::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+.conversation-scrollbar::-webkit-scrollbar-thumb {
+	border: 2px solid transparent;
+	border-radius: 9999px;
+	background: #a5b6a8;
+	background-clip: content-box;
+}
+
+.conversation-scrollbar::-webkit-scrollbar-thumb:hover {
+	background: #7f9684;
+	background-clip: content-box;
+}

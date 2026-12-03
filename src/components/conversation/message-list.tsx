@@ -29,7 +29,7 @@ export function MessageList({ messages }: MessageListProps) {
   return (
     <div
       ref={scrollContainerRef}
-      className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 py-5 [background-image:radial-gradient(rgba(42,82,58,0.055)_0.7px,transparent_0.7px)] [background-size:18px_18px] sm:gap-5 sm:px-6 sm:py-6"
+      className="conversation-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 py-5 [background-image:radial-gradient(rgba(42,82,58,0.055)_0.7px,transparent_0.7px)] [background-size:18px_18px] sm:gap-5 sm:px-6 sm:py-6"
       aria-live="polite"
     >
       {messages?.map((message) => {
