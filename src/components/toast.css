@@ -1,0 +1,30 @@
+.toast-message {
+  border: 1px solid var(--toast-border);
+  background-color: var(--toast-background);
+  box-shadow: 0 8px 24px rgb(22 46 32 / 12%);
+  color: var(--toast-text);
+  font-size: 0.8rem;
+  padding: 0.65rem 0.85rem;
+}
+
+.toast-message--success {
+  --toast-accent: #21865a;
+  --toast-background: #f0faf4;
+  --toast-border: #d3ebdc;
+  --toast-text: #20583b;
+}
+
+.toast-message--error {
+  --toast-accent: #d34b4b;
+  --toast-background: #fff5f4;
+  --toast-border: #f3d9d6;
+  --toast-text: #8e3333;
+}
+
+.toast-message--info,
+.toast-message--custom {
+  --toast-accent: #5282d8;
+  --toast-background: #f3f7ff;
+  --toast-border: #dbe5f8;
+  --toast-text: #304c78;
+}

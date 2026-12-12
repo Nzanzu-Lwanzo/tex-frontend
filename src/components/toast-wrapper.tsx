@@ -1,37 +1,22 @@
 import { ToastContainer } from "react-fox-toast";
+import "./toast.css";
 
 const theme = {
   success: {
-    style: {
-      color: "#24523b",
-      borderRadius: "3px",
-      backgroundColor: "#ffffff",
-    },
-    className: "",
+    style: {},
+    className: "toast-message toast-message--success",
   },
   error: {
-    style: {
-      color: "#a33c36",
-      borderRadius: "3px",
-      backgroundColor: "#ffffff",
-    },
-    className: "",
+    style: {},
+    className: "toast-message toast-message--error",
   },
   info: {
-    style: {
-      color: "#2b352e",
-      borderRadius: "3px",
-      backgroundColor: "#ffffff",
-    },
-    className: "",
+    style: {},
+    className: "toast-message toast-message--info",
   },
   custom: {
-    style: {
-      color: "#2b352e",
-      borderRadius: "3px",
-      backgroundColor: "#ffffff",
-    },
-    className: "",
+    style: {},
+    className: "toast-message toast-message--custom",
   },
 };
 
