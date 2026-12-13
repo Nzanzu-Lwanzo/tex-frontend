@@ -1,7 +1,7 @@
 import { SendDiagonal } from "iconoir-react";
 import { useState } from "react";
 import type { IMessageReceived, IMessageToSend } from "#/lib/@types";
-import useAppContext from "#/lib/contexts/socket/use";
+import useAppContext from "#/lib/contexts/app/use";
 import useChatContext from "#/lib/contexts/chat/use";
 import { useQueryClient } from "@tanstack/react-query";
 import { QUERY_KEYS } from "#/lib/enums";

@@ -1,5 +1,5 @@
 import { ChatBubbleEmpty, Settings } from "iconoir-react";
-import useAppContext from "#/lib/contexts/socket/use";
+import useAppContext from "#/lib/contexts/app/use";
 import { Link } from "@tanstack/react-router";
 import { getInitials } from "#/lib/helpers";
 

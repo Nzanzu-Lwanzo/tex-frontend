@@ -6,7 +6,7 @@ import { UserSearch } from "../components/user-search";
 import { UserList } from "#/components/users-list";
 import { PeoplePageHeading } from "../components/people-page-heading";
 import { getDeviceIdentity } from "#/lib/helpers";
-import useAppContext from "#/lib/contexts/socket/use";
+import useAppContext from "#/lib/contexts/app/use";
 
 export const Route = createFileRoute("/")({
   component: Home,

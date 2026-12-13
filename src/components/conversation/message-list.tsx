@@ -1,6 +1,6 @@
 import { useRef, useLayoutEffect } from "react";
 import type { IMessageReceived } from "#/lib/@types";
-import useAppContext from "#/lib/contexts/socket/use";
+import useAppContext from "#/lib/contexts/app/use";
 import { formatMessageDate } from "#/lib/dates";
 
 export type MessageListProps = {

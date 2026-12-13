@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { APP_ENUM, MUTATION_KEYS } from "../enums";
-import useAppContext from "../contexts/socket/use";
+import useAppContext from "../contexts/app/use";
 import { fetchWithCreds } from "../fetcher";
 import { VITE_SERVER_URI } from "../constants";
 import { deleteFromDevice } from "../storage";

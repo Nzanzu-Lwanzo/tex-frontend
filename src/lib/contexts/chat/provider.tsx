@@ -4,7 +4,7 @@ import type { IConnectedUser, IMessageReceived } from "#/lib/@types";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { QUERY_KEYS } from "#/lib/enums";
 import { VITE_SERVER_URI } from "#/lib/constants";
-import useAppContext from "../socket/use";
+import useAppContext from "../app/use";
 import { fetchWithCreds } from "#/lib/fetcher";
 
 export default function ChatContextProvider({
