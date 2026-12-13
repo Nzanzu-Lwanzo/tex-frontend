@@ -1,14 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
-import { APP_ENUM, MUTATION_KEYS } from "../enums";
+import { MUTATION_KEYS } from "../enums";
 import { VITE_SERVER_URI } from "../constants";
-import type { IConnectedUser, IDeviceIdentifiers } from "../@types";
+import type { IConnectedUser } from "../@types";
 import { useNavigate } from "@tanstack/react-router";
-import { saveOnDevice } from "../storage";
-import useSocket from "./useSocket";
 import { toast } from "react-fox-toast";
+import db from "../db";
 
 const useRegisterDevice = () => {
-  const { setDevice } = useSocket();
   const navigate = useNavigate();
 
   const { data, mutate, isPending } = useMutation({
@@ -29,13 +27,10 @@ const useRegisterDevice = () => {
         "id" | "name" | "isConnected"
       >;
     },
-    onSuccess({ id, name }) {
+    onSuccess: async ({ id, name }) => {
       toast.success("Votre compte a été créé.");
-      setDevice({ id, name });
-      saveOnDevice<IDeviceIdentifiers>(APP_ENUM.DEVICE_IDENTIFIERS, {
-        id,
-        name,
-      });
+      const saved = await db.device.put({ _id: "me", id, name });
+      if (!saved) return toast.error("Eched de sauvegarde sur cet appareil.");
       navigate({ to: "/" });
     },
   });

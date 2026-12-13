@@ -1,17 +1,14 @@
 import { useEffect, useState } from "react";
-import type { IConnectedUser, IDeviceIdentifiers } from "../@types";
-import { getDeviceIdentity } from "../helpers";
+import type { IConnectedUser } from "../@types";
 import { io, type Socket } from "socket.io-client";
 import { VITE_SERVER_URI } from "../constants";
 import { useQueryClient } from "@tanstack/react-query";
 import { QUERY_KEYS } from "../enums";
 import { toast } from "react-fox-toast";
+import useDevice from "./useDevice";
 
 const useSocket = () => {
-  const [device, setDevice] = useState<IDeviceIdentifiers | undefined>(() =>
-    getDeviceIdentity(),
-  );
-
+  const { device, exists } = useDevice();
   const [socketClient, setSocketClient] = useState<Socket | undefined>(
     undefined,
   );
@@ -22,7 +19,7 @@ const useSocket = () => {
 
   // Connect to the WebSocket server
   useEffect(() => {
-    if (!device) return;
+    if (!device || !exists) return;
 
     const client = io(VITE_SERVER_URI, {
       autoConnect: false,
@@ -52,9 +49,7 @@ const useSocket = () => {
     const onSocketConnectError = () => {
       if (connectionIssueNotified) return;
       connectionIssueNotified = true;
-      toast.error(
-        "Impossible de joindre le serveur.",
-      );
+      toast.error("Impossible de joindre le serveur.");
     };
     const onUserOnline = (data: IConnectedUser) => {
       // List of users
@@ -130,9 +125,9 @@ const useSocket = () => {
       client.off("userleft", onUserLeft);
       client.disconnect();
     };
-  }, [device, queryClient]);
+  }, [device, exists, queryClient]);
 
-  return { setDevice, device, isConnected, socketClient, setSocketClient };
+  return { device, isConnected, socketClient, setSocketClient };
 };
 
 export default useSocket;
