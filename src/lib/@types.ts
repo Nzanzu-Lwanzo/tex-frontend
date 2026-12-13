@@ -1,7 +1,6 @@
-export interface IDeviceIdentifiers {
-  id: string;
-  name: string;
-}
+import type { IDeviceStore } from "./db/stores/device.store";
+
+export type IDeviceIdentifiers = Omit<IDeviceStore, "_id">;
 
 export type AvatarTone =
   | "sage"

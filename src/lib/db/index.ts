@@ -1,0 +1,13 @@
+import Dexie, { type EntityTable } from "dexie";
+import type { IDeviceStore } from "./stores/device.store";
+
+const dbVersion = 1;
+const db = new Dexie("texdb") as Dexie & {
+  device: EntityTable<IDeviceStore, "_id">;
+};
+
+db.version(dbVersion).stores({
+  device: "++_id",
+});
+
+export default db;
