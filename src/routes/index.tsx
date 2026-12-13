@@ -10,8 +10,9 @@ import useAppContext from "#/lib/contexts/app/use";
 
 export const Route = createFileRoute("/")({
   component: Home,
-  beforeLoad() {
-    if (!getDeviceIdentity()) {
+  beforeLoad: async () => {
+    const device = await getDeviceIdentity();
+    if (!device?.id) {
       throw redirect({ to: "/id" });
     }
   },

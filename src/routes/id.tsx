@@ -7,8 +7,9 @@ import { v4 } from "uuid";
 
 export const Route = createFileRoute("/id")({
   component: RouteComponent,
-  beforeLoad() {
-    if (getDeviceIdentity()) {
+  beforeLoad: async () => {
+    const device = await getDeviceIdentity();
+    if (device?.id) {
       throw redirect({ to: "/" });
     }
   },

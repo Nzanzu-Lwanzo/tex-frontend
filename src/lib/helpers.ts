@@ -1,10 +1,12 @@
 import type { IDeviceIdentifiers } from "./@types";
-import { APP_ENUM } from "./enums";
-import { getFromDevice } from "./storage";
+import db from "./db";
 
-export const getDeviceIdentity = (): IDeviceIdentifiers | undefined => {
-  const device = getFromDevice<IDeviceIdentifiers>(APP_ENUM.DEVICE_IDENTIFIERS);
+export const getDeviceIdentity = async (): Promise<
+  IDeviceIdentifiers | undefined
+> => {
+  const device = await db.device.get("me");
   if (
+    typeof device === "undefined" ||
     typeof device?.id !== "string" ||
     !device.id.trim() ||
     typeof device.name !== "string" ||

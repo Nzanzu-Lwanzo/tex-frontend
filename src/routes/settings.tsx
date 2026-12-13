@@ -7,8 +7,9 @@ import { getDeviceIdentity, getInitials } from "#/lib/helpers";
 
 export const Route = createFileRoute("/settings")({
   component: SettingsPage,
-  beforeLoad() {
-    if (!getDeviceIdentity()) {
+  beforeLoad: async () => {
+    const device = await getDeviceIdentity();
+    if (!device?.id) {
       throw redirect({ to: "/id" });
     }
   },
