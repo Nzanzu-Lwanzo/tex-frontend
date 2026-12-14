@@ -19,20 +19,29 @@ export type IConnectedUser = {
 };
 
 export type IMessageToSend = {
+  id: string; // ID of the message (client-side generated)
   // device of the sendee (must always be set)
-  sendee: {
-    id: string;
-    name: string;
-    socketId: string;
-  };
+  roomID: string; // ID of the room message is sent to
   text: string;
-  id: string;
 };
 
 export type IMessageReceived = {
   id: string;
+  roomID: string;
   text: string;
-  senderID: string;
-  sendeeID: string;
-  createdAt: string;
+  sender: IConnectedUser;
+  createdAt: Date;
+};
+
+export type IRoom = {
+  id: string;
+  name: string | null;
+  createdAt: Date;
+  users: {
+    id: string;
+    createdAt: string;
+    user: IConnectedUser;
+    roomID: string;
+    public_key: string;
+  }[];
 };
