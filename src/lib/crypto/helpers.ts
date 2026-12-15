@@ -43,7 +43,7 @@ export const fromCryptoToBuffer = async (keys: CryptoKeyPair) => {
   };
 };
 
-export const fromCryptoToString = async (keys: CryptoKeyPair) => {
+export const fromCryptoToJWK = async (keys: CryptoKeyPair) => {
   return {
     public: await crypto.subtle.exportKey("jwk", keys.publicKey),
     private: await crypto.subtle.exportKey("jwk", keys.privateKey),

@@ -23,7 +23,7 @@ const useGetChat = (chatID: string, peerID?: string) => {
       profileID,
       pubKey,
     }: {
-      pubKey: string;
+      pubKey: JsonWebKey;
       profileID: string;
     }) => {
       const response = await fetchWithCreds(
@@ -66,8 +66,8 @@ const useGetChat = (chatID: string, peerID?: string) => {
     pubKey,
   }: {
     peerID: string;
-    pubKey: string;
-    privKey: string;
+    pubKey: JsonWebKey;
+    privKey: JsonWebKey;
   }) => {
     const chat = await createChat({ ids: [peerID], pubKey });
     await saveChatToStore(chat, { privKey, pubKey });
@@ -81,8 +81,8 @@ const useGetChat = (chatID: string, peerID?: string) => {
     pubKey,
   }: {
     data: IChat;
-    privKey: string;
-    pubKey: string;
+    privKey: JsonWebKey;
+    pubKey: JsonWebKey;
     profileID: string;
   }) => {
     await joinChat({ pubKey, profileID });
@@ -107,10 +107,8 @@ const useGetChat = (chatID: string, peerID?: string) => {
               }
             : (async () => {
                 // Generate the keys
-                const {
-                  public: { k: pubKey },
-                  private: { k: privKey },
-                } = await getKeysPair<JsonWebKey>("string");
+                const { public: pubKey, private: privKey } =
+                  await getKeysPair<JsonWebKey>("string");
 
                 if (!pubKey || !privKey)
                   throw new Error("FAILED_GENERATING_KEYS");

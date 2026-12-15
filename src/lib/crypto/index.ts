@@ -1,7 +1,7 @@
 import { cryptAlgo, keysAlgoRSA } from "./algorithms";
 import {
   fromCryptoToBuffer,
-  fromCryptoToString,
+  fromCryptoToJWK,
   validateDataToEncrypt,
 } from "./helpers";
 
@@ -15,7 +15,7 @@ export const getKeysPair = async <T extends JsonWebKey | ArrayBuffer>(
 
   switch (exportAs) {
     case "string": {
-      return fromCryptoToString(keys) as Promise<{ public: T; private: T }>;
+      return fromCryptoToJWK(keys) as Promise<{ public: T; private: T }>;
     }
 
     case "buffer": {

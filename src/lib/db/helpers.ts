@@ -3,7 +3,7 @@ import type { IChat } from "../@types";
 
 export const saveChatToStore = async (
   chat: IChat,
-  keys: { privKey: string; pubKey: string },
+  keys: { privKey: JsonWebKey; pubKey: JsonWebKey },
 ) => {
   const { privKey, pubKey } = keys;
   return await db.chats.put({

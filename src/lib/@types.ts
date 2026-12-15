@@ -29,7 +29,7 @@ export type IMessageReceived = {
   id: string;
   text: string;
   sender: {
-    pubKey: string;
+    pubKey: JsonWebKey;
     user: IConnectedUser;
   };
   createdAt: Date;
@@ -38,7 +38,7 @@ export type IMessageReceived = {
 export type IChatProfile = {
   id: string;
   user: IConnectedUser;
-  pubKey: string;
+  pubKey: JsonWebKey;
   chatID: string;
   createdAt: string;
 };
@@ -52,5 +52,5 @@ export type IChat = {
 
 export type ICreateChat = {
   ids: string[];
-  pubKey: string;
+  pubKey: JsonWebKey;
 };
