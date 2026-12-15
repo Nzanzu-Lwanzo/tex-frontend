@@ -6,9 +6,36 @@ import { VITE_SERVER_URI } from "../constants";
 import type { IChat, ICreateChat, IMessageReceived } from "../@types";
 import { getKeysPair } from "../crypto";
 import { saveChatToStore } from "../db/helpers";
+import useChatProfiles from "./useChatProfiles";
 
 const useGetChat = (chatID: string) => {
-  const { mutateAsync } = useMutation({
+  const { getProfiles } = useChatProfiles();
+  const { mutateAsync: joinChat } = useMutation({
+    mutationKey: [MUTATION_KEYS.JOIN_CHAT],
+    mutationFn: async ({
+      profileID,
+      pubKey,
+    }: {
+      pubKey: string;
+      profileID: string;
+    }) => {
+      const response = await fetchWithCreds(
+        `${VITE_SERVER_URI}/chat/${chatID}/profile/${profileID}/join`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ pubKey }),
+          headers: {
+            "Content-Type": "application/json",
+          },
+        },
+      );
+
+      if (!response.ok) throw new Error("ERROR_JOINING_CHAT");
+      return (await response.json()) as IChat;
+    },
+  });
+
+  const { mutateAsync: createChat } = useMutation({
     mutationKey: [MUTATION_KEYS.CREATE_CHAT],
     mutationFn: async (data: ICreateChat) => {
       const response = await fetchWithCreds(`${VITE_SERVER_URI}/chat`, {
@@ -53,15 +80,18 @@ const useGetChat = (chatID: string) => {
                   `${VITE_SERVER_URI}/chat/${chatID}`,
                 );
 
-                // If one is found, save
+                // If one is found, update
                 if (response.ok) {
                   const data = (await response.json()) as IChat;
+                  const { me } = getProfiles(data.profiles);
+                  if (!me) throw new Error("NO_PROFILE_EXISTS");
+                  await joinChat({ pubKey, profileID: me.id });
                   await saveChatToStore(data, { privKey, pubKey });
                   return data;
                 }
 
                 // If none was found, create and save
-                const chat = await mutateAsync({ ids: [chatID], pubKey });
+                const chat = await createChat({ ids: [chatID], pubKey });
                 await saveChatToStore(chat, { privKey, pubKey });
                 return chat;
               })();

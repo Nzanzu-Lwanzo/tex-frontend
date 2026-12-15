@@ -13,4 +13,5 @@ export enum MUTATION_KEYS {
   REGISTER_DEVICE = "register-device",
   UNREGISTER_DEVICE = "unregister-device",
   CREATE_CHAT = "create-chat",
+  JOIN_CHAT = "join-chat",
 }
