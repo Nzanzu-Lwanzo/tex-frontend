@@ -8,8 +8,12 @@ import { getKeysPair } from "../crypto";
 import { saveChatToStore } from "../db/helpers";
 import useChatProfiles from "./useChatProfiles";
 
-
-const useGetChat = (chatID: string) => {
+/**
+ *
+ * @param chatID - id of the chat
+ * @param peerID - id of the peer
+ */
+const useGetChat = (chatID: string, peerID?: string) => {
   const { getProfiles } = useChatProfiles();
 
   // Mutation to join a chat
@@ -89,8 +93,8 @@ const useGetChat = (chatID: string) => {
 
                 // If none was found, create and save
                 if (response.status === 404) {
-                  if (!chatID) return;
-                  const chat = await createChat({ ids: [chatID], pubKey });
+                  if (!peerID) return;
+                  const chat = await createChat({ ids: [peerID], pubKey });
                   await saveChatToStore(chat, { privKey, pubKey });
                   return chat;
                 }
