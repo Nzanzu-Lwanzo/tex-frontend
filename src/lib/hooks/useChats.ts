@@ -10,7 +10,7 @@ const useChats = () => {
   const { data: chats = [], isPending: chatsPending } = useQuery({
     queryKey: [QUERY_KEYS.CHATS],
     queryFn: async () => {
-      const response = await fetchWithCreds(`${VITE_SERVER_URI}/api/chat`);
+      const response = await fetchWithCreds(`${VITE_SERVER_URI}/chat`);
       if (!response.ok) throw new Error("CHATS_FETCH_FAILED");
       return (await response.json()) as IChat[];
     },
