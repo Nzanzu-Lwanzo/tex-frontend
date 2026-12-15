@@ -12,7 +12,7 @@ export function MessageComposer() {
   const chatCtx = useChatContext();
 
   const user = appCtx?.device;
-  const chatWith = chatCtx?.chatWith;
+  const currentChat = chatCtx?.currentChat;
   const socket = appCtx?.socket;
   const isSocketConnected = socket?.connected ?? false;
   const queryClient = useQueryClient();
@@ -22,7 +22,7 @@ export function MessageComposer() {
     if (
       !text.trim() ||
       !user ||
-      !chatWith ||
+      !currentChat ||
       !chatCtx.chatID ||
       !socket?.connected
     ) {
@@ -37,7 +37,7 @@ export function MessageComposer() {
         const optMsg: IMessageReceived = {
           id: msgID, // Send this same id to the server
           text,
-          sendeeID: chatWith.id,
+          sendeeID: currentChat.id,
           senderID: user.id,
           createdAt: new Date().toString(),
         };
@@ -61,9 +61,9 @@ export function MessageComposer() {
       id: msgID,
       text,
       sendee: {
-        id: chatWith.id,
-        name: chatWith.name,
-        socketId: chatWith.socketId,
+        id: currentChat.id,
+        name: currentChat.name,
+        socketId: currentChat.socketId,
       },
     };
 

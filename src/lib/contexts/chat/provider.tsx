@@ -54,9 +54,9 @@ export default function ChatContextProvider({
         // Mark user as disconnected
         queryClient.setQueryData<IConnectedUser>(
           [QUERY_KEYS.CHAT_WITH, chatID],
-          (chatWith) => {
-            if (!chatWith) return chatWith;
-            return { ...chatWith, isConnected: false };
+          (currentChat) => {
+            if (!currentChat) return currentChat;
+            return { ...currentChat, isConnected: false };
           },
         );
 
@@ -82,7 +82,7 @@ export default function ChatContextProvider({
 
   return (
     <ChatContext.Provider
-      value={{ chatWith: chat, chatID, messages: messages || [] }}
+      value={{ currentChat: chat, chatID, messages: messages || [] }}
     >
       {children}
     </ChatContext.Provider>
