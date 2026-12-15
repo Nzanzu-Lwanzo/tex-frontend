@@ -27,21 +27,23 @@ export type IMessageToSend = {
 
 export type IMessageReceived = {
   id: string;
-  roomID: string;
   text: string;
   sender: IConnectedUser;
+  chatID: string;
   createdAt: Date;
 };
 
-export type IRoom = {
+export type IChatProfile = {
   id: string;
-  name: string | null;
-  createdAt: Date;
-  users: {
-    id: string;
-    createdAt: string;
-    user: IConnectedUser;
-    roomID: string;
-    public_key: string;
-  }[];
+  user: IConnectedUser;
+  pubKey: string;
+  chatID: string;
+  createdAt: string;
+};
+
+export type IChat = {
+  id: string;
+  profile: [IChatProfile, IChatProfile];
+  messages: IMessageReceived[];
+  createdAt: string;
 };
