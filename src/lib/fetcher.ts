@@ -12,6 +12,7 @@ export async function fetchWithCreds(
     ...init,
     headers: {
       "X-Device-ID": device?.id || "no-valid-id",
+      ...init.headers,
     },
   });
 }
