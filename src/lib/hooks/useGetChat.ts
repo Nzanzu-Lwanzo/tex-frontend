@@ -8,8 +8,11 @@ import { getKeysPair } from "../crypto";
 import { saveChatToStore } from "../db/helpers";
 import useChatProfiles from "./useChatProfiles";
 
+
 const useGetChat = (chatID: string) => {
   const { getProfiles } = useChatProfiles();
+
+  // Mutation to join a chat
   const { mutateAsync: joinChat } = useMutation({
     mutationKey: [MUTATION_KEYS.JOIN_CHAT],
     mutationFn: async ({
@@ -35,6 +38,7 @@ const useGetChat = (chatID: string) => {
     },
   });
 
+  // Mutation to create a chat
   const { mutateAsync: createChat } = useMutation({
     mutationKey: [MUTATION_KEYS.CREATE_CHAT],
     mutationFn: async (data: ICreateChat) => {
@@ -51,6 +55,7 @@ const useGetChat = (chatID: string) => {
     },
   });
 
+  // Queries : get chat / get messages
   const [{ data: chat }, { data: messages }] = useQueries({
     queries: [
       {
@@ -80,20 +85,23 @@ const useGetChat = (chatID: string) => {
                   `${VITE_SERVER_URI}/chat/${chatID}`,
                 );
 
-                // If one is found, update
-                if (response.ok) {
-                  const data = (await response.json()) as IChat;
-                  const { me } = getProfiles(data.profiles);
-                  if (!me) throw new Error("NO_PROFILE_EXISTS");
-                  await joinChat({ pubKey, profileID: me.id });
-                  await saveChatToStore(data, { privKey, pubKey });
-                  return data;
-                }
+                if (!response.ok) throw new Error("ERROR_RETRIEVING_CHAT");
 
                 // If none was found, create and save
-                const chat = await createChat({ ids: [chatID], pubKey });
-                await saveChatToStore(chat, { privKey, pubKey });
-                return chat;
+                if (response.status === 404) {
+                  if (!chatID) return;
+                  const chat = await createChat({ ids: [chatID], pubKey });
+                  await saveChatToStore(chat, { privKey, pubKey });
+                  return chat;
+                }
+
+                // If one is found, update
+                const data = (await response.json()) as IChat;
+                const { me } = getProfiles(data.profiles);
+                if (!me) throw new Error("NO_PROFILE_EXISTS");
+                await joinChat({ pubKey, profileID: me.id });
+                await saveChatToStore(data, { privKey, pubKey });
+                return data;
               })();
         },
       },
