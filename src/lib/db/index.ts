@@ -8,6 +8,7 @@ const db = new Dexie("texdb") as Dexie & {
 
 db.version(dbVersion).stores({
   device: "++_id",
+  chats: "++id",
 });
 
 export default db;
