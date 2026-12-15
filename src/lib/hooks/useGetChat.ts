@@ -1,13 +1,15 @@
-import { useMutation, useQueries } from "@tanstack/react-query";
-import { APP_ENUM, MUTATION_KEYS, QUERY_KEYS } from "../enums";
+import { useQueries } from "@tanstack/react-query";
+import { APP_ENUM, QUERY_KEYS } from "../enums";
 import db from "../db";
 import { fetchWithCreds } from "../fetcher";
 import { VITE_SERVER_URI } from "../constants";
-import type { IChat, ICreateChat, IMessageReceived } from "../@types";
+import type { IChat, IMessageReceived } from "../@types";
 import { getKeysPair } from "../crypto";
 import { saveChatToStore } from "../db/helpers";
 import useChatProfiles from "./useChatProfiles";
 import { useNavigate } from "@tanstack/react-router";
+import useJoinChat from "./useJoinChat";
+import useCreateChat from "./useCreateChat";
 
 /**
  *
@@ -18,48 +20,8 @@ const useGetChat = (chatID: string, peerID?: string) => {
   const { getProfiles } = useChatProfiles();
   const navigate = useNavigate();
 
-  // Mutation to join a chat
-  const { mutateAsync: joinChat } = useMutation({
-    mutationKey: [MUTATION_KEYS.JOIN_CHAT],
-    mutationFn: async ({
-      profileID,
-      pubKey,
-    }: {
-      pubKey: JsonWebKey;
-      profileID: string;
-    }) => {
-      const response = await fetchWithCreds(
-        `${VITE_SERVER_URI}/chat/${chatID}/profile/${profileID}/join`,
-        {
-          method: "PATCH",
-          body: JSON.stringify({ pubKey }),
-          headers: {
-            "Content-Type": "application/json",
-          },
-        },
-      );
-
-      if (!response.ok) throw new Error("ERROR_JOINING_CHAT");
-      return (await response.json()) as IChat;
-    },
-  });
-
-  // Mutation to create a chat
-  const { mutateAsync: createChat } = useMutation({
-    mutationKey: [MUTATION_KEYS.CREATE_CHAT],
-    mutationFn: async (data: ICreateChat) => {
-      const response = await fetchWithCreds(`${VITE_SERVER_URI}/chat`, {
-        method: "POST",
-        body: JSON.stringify(data),
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      if (!response.ok) throw new Error("ERROR_CREATING_CHAT");
-      return (await response.json()) as IChat;
-    },
-  });
+  const { mutateAsync: joinChat } = useJoinChat(chatID);
+  const { mutateAsync: createChat } = useCreateChat();
 
   // Helpers
   const handleChatNotFound = async ({
