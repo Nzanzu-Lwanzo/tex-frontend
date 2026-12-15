@@ -7,6 +7,7 @@ import type { IChat, ICreateChat, IMessageReceived } from "../@types";
 import { getKeysPair } from "../crypto";
 import { saveChatToStore } from "../db/helpers";
 import useChatProfiles from "./useChatProfiles";
+import { useNavigate } from "@tanstack/react-router";
 
 /**
  *
@@ -15,6 +16,7 @@ import useChatProfiles from "./useChatProfiles";
  */
 const useGetChat = (chatID: string, peerID?: string) => {
   const { getProfiles } = useChatProfiles();
+  const navigate = useNavigate();
 
   // Mutation to join a chat
   const { mutateAsync: joinChat } = useMutation({
@@ -129,7 +131,16 @@ const useGetChat = (chatID: string, peerID?: string) => {
                 // If none was found, create and save
                 if (response.status === 404) {
                   if (!peerID) return;
-                  return await handleChatNotFound({ peerID, privKey, pubKey });
+                  const chat = await handleChatNotFound({
+                    peerID,
+                    privKey,
+                    pubKey,
+                  });
+                  navigate({
+                    to: "/chat/$chatID",
+                    params: { chatID: chat.id },
+                  });
+                  return chat;
                 }
 
                 // If one is found, update

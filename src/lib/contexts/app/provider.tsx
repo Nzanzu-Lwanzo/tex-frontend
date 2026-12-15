@@ -31,7 +31,7 @@ export default function AppContextProvider({
 
       return (await response.json()) as IConnectedUser[];
     },
-    enabled: isConnected,
+    enabled: exists && isConnected,
   });
 
   return (
