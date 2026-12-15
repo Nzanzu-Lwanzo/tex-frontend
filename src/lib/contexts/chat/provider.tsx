@@ -81,7 +81,7 @@ export default function ChatContextProvider({
           [QUERY_KEYS.CHAT_MESSAGES, chatID],
           (messages) => {
             if (!messages) return messages;
-            return messages.filter((message) => message.senderID !== chatID);
+            return messages.filter((message) => message.sender.id !== chatID);
           },
         );
       }
