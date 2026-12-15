@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { QUERY_KEYS } from "#/lib/enums";
 import useAppContext from "../app/use";
 import useGetChat from "#/lib/hooks/useGetChat";
+import { getRouteApi } from "@tanstack/react-router";
 
 export default function ChatContextProvider({
   children,
@@ -15,7 +16,16 @@ export default function ChatContextProvider({
 }) {
   const ctx = useAppContext();
   const queryClient = useQueryClient();
-  const { chat, messages } = useGetChat(chatID);
+  const { peerID } = getRouteApi("/chat/$chatID").useSearch();
+
+  /**
+   * In case these two users don't have a chat together,
+   * pass the "peerID" so we can create one.
+   * In fact, for all the users with no chat,
+   * pass a nonense string as "chatID" to a 404 on the server
+   * and pass the user's id as "peerID".
+   */
+  const { chat, messages } = useGetChat(chatID, peerID);
 
   useEffect(() => {
     const socket = ctx?.socket;

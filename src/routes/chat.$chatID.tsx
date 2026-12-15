@@ -6,6 +6,16 @@ import ChatContextProvider from "#/lib/contexts/chat/provider";
 
 export const Route = createFileRoute("/chat/$chatID")({
   component: ChatPage,
+  validateSearch: (
+    records: Record<string, unknown>,
+  ): { peerID?: string | undefined } => {
+    return {
+      peerID:
+        "peerID" in records && typeof records.peerID === "string"
+          ? (records.peerID as string)
+          : undefined,
+    };
+  },
   beforeLoad: async () => {
     const device = await getDeviceIdentity();
     if (!device?.id) {

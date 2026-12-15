@@ -1,5 +1,5 @@
 export enum APP_ENUM {
-  DEVICE_IDENTIFIERS = "texdevice",
+  NO_CHAT_DEFAULT_SEGMENT = "no-chat",
 }
 
 export enum QUERY_KEYS {

@@ -1,5 +1,5 @@
 import { useMutation, useQueries } from "@tanstack/react-query";
-import { MUTATION_KEYS, QUERY_KEYS } from "../enums";
+import { APP_ENUM, MUTATION_KEYS, QUERY_KEYS } from "../enums";
 import db from "../db";
 import { fetchWithCreds } from "../fetcher";
 import { VITE_SERVER_URI } from "../constants";
@@ -59,6 +59,37 @@ const useGetChat = (chatID: string, peerID?: string) => {
     },
   });
 
+  // Helpers
+  const handleChatNotFound = async ({
+    peerID,
+    privKey,
+    pubKey,
+  }: {
+    peerID: string;
+    pubKey: string;
+    privKey: string;
+  }) => {
+    const chat = await createChat({ ids: [peerID], pubKey });
+    await saveChatToStore(chat, { privKey, pubKey });
+    return chat;
+  };
+
+  const handleChatFoundToUpdate = async ({
+    data,
+    privKey,
+    profileID,
+    pubKey,
+  }: {
+    data: IChat;
+    privKey: string;
+    pubKey: string;
+    profileID: string;
+  }) => {
+    await joinChat({ pubKey, profileID });
+    await saveChatToStore(data, { privKey, pubKey });
+    return data;
+  };
+
   // Queries : get chat / get messages
   const [{ data: chat }, { data: messages }] = useQueries({
     queries: [
@@ -84,6 +115,12 @@ const useGetChat = (chatID: string, peerID?: string) => {
                 if (!pubKey || !privKey)
                   throw new Error("FAILED_GENERATING_KEYS");
 
+                // In case no chat exists (client side tweak)
+                if (chatID === APP_ENUM.NO_CHAT_DEFAULT_SEGMENT) {
+                  if (!peerID) return;
+                  return await handleChatNotFound({ peerID, privKey, pubKey });
+                }
+
                 // First check if there's a Chat on the server
                 const response = await fetchWithCreds(
                   `${VITE_SERVER_URI}/chat/${chatID}`,
@@ -94,18 +131,19 @@ const useGetChat = (chatID: string, peerID?: string) => {
                 // If none was found, create and save
                 if (response.status === 404) {
                   if (!peerID) return;
-                  const chat = await createChat({ ids: [peerID], pubKey });
-                  await saveChatToStore(chat, { privKey, pubKey });
-                  return chat;
+                  return await handleChatNotFound({ peerID, privKey, pubKey });
                 }
 
                 // If one is found, update
                 const data = (await response.json()) as IChat;
                 const { me } = getProfiles(data.profiles);
                 if (!me) throw new Error("NO_PROFILE_EXISTS");
-                await joinChat({ pubKey, profileID: me.id });
-                await saveChatToStore(data, { privKey, pubKey });
-                return data;
+                return await handleChatFoundToUpdate({
+                  data,
+                  privKey,
+                  profileID: me.id,
+                  pubKey,
+                });
               })();
         },
       },
