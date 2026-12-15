@@ -28,8 +28,10 @@ export type IMessageToSend = {
 export type IMessageReceived = {
   id: string;
   text: string;
-  sender: IConnectedUser;
-  chatID: string;
+  sender: {
+    pubKey: string;
+    user: IConnectedUser;
+  };
   createdAt: Date;
 };
 
@@ -43,7 +45,12 @@ export type IChatProfile = {
 
 export type IChat = {
   id: string;
-  profile: [IChatProfile, IChatProfile];
+  profiles: [IChatProfile, IChatProfile];
   messages: IMessageReceived[];
   createdAt: string;
+};
+
+export type ICreateChat = {
+  ids: string[];
+  pubKey: string;
 };

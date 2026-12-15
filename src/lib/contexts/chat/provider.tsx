@@ -1,11 +1,10 @@
 import { useEffect, type ReactNode } from "react";
 import { ChatContext } from "./context";
 import type { IConnectedUser, IMessageReceived } from "#/lib/@types";
-import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { QUERY_KEYS } from "#/lib/enums";
-import { VITE_SERVER_URI } from "#/lib/constants";
 import useAppContext from "../app/use";
-import { fetchWithCreds } from "#/lib/fetcher";
+import useGetChat from "#/lib/hooks/useGetChat";
 
 export default function ChatContextProvider({
   children,
@@ -16,32 +15,7 @@ export default function ChatContextProvider({
 }) {
   const ctx = useAppContext();
   const queryClient = useQueryClient();
-
-  const [{ data: chatWith }, { data: messages }] = useQueries({
-    queries: [
-      {
-        queryKey: [QUERY_KEYS.CHAT_WITH, chatID],
-        queryFn: async () => {
-          const response = await fetchWithCreds(
-            `${VITE_SERVER_URI}/api/device/${chatID}`,
-          );
-          if (!response.ok) throw new Error("CHAT_USER_FETCH_FAILED");
-          return (await response.json()) as IConnectedUser;
-        },
-        placeholderData: ctx?.users.find((user) => user.id === chatID),
-      },
-      {
-        queryKey: [QUERY_KEYS.CHAT_MESSAGES, chatID],
-        queryFn: async () => {
-          const response = await fetchWithCreds(
-            `${VITE_SERVER_URI}/api/chat/${chatID}/messages`,
-          );
-          if (!response.ok) throw new Error("CHAT_MESSAGES_FETCH_FAILED");
-          return (await response.json()) as IMessageReceived[];
-        },
-      },
-    ],
-  });
+  const { chat, messages } = useGetChat(chatID);
 
   useEffect(() => {
     const socket = ctx?.socket;
@@ -80,8 +54,8 @@ export default function ChatContextProvider({
         queryClient.setQueryData<IMessageReceived[]>(
           [QUERY_KEYS.CHAT_MESSAGES, chatID],
           (messages) => {
-            if (!messages) return messages;
-            return messages.filter((message) => message.sender.id !== chatID);
+            // TODO : Implement this
+            return messages;
           },
         );
       }
@@ -98,7 +72,7 @@ export default function ChatContextProvider({
 
   return (
     <ChatContext.Provider
-      value={{ chatWith, chatID, messages: messages || [] }}
+      value={{ chatWith: chat, chatID, messages: messages || [] }}
     >
       {children}
     </ChatContext.Provider>

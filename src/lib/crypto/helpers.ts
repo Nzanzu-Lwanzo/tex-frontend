@@ -16,6 +16,7 @@ export const validateDataToEncrypt = (
   if (buffer.byteLength > 446) throw new Error("DATA_TOO_LONG_TO_ENCRYPT");
   return buffer;
 };
+
 /**
  *
  * @param modulusLength - modulusLength used for the algorithm
@@ -33,4 +34,18 @@ export const getMaxPlainTextByteLength = (
 ) => {
   const k = modulusLength / 8;
   return k - 2 * hashOutputBytes - 2;
+};
+
+export const fromCryptoToBuffer = async (keys: CryptoKeyPair) => {
+  return {
+    public: await crypto.subtle.exportKey("spki", keys.publicKey),
+    private: await crypto.subtle.exportKey("pkcs8", keys.privateKey),
+  };
+};
+
+export const fromCryptoToString = async (keys: CryptoKeyPair) => {
+  return {
+    public: await crypto.subtle.exportKey("jwk", keys.publicKey),
+    private: await crypto.subtle.exportKey("jwk", keys.privateKey),
+  };
 };

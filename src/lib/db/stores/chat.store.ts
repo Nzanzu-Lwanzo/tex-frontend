@@ -4,6 +4,7 @@ export interface IChatStore {
   id: string;
   privKey: string;
   pubKey: string;
-  cProfile: IChatProfile;
+  profiles: [IChatProfile, IChatProfile];
   messages: IMessageReceived[];
+  createdAt: string;
 }

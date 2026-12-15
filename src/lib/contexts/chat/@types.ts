@@ -1,7 +1,7 @@
-import type { IConnectedUser, IMessageReceived } from "#/lib/@types";
+import type { IChat, IMessageReceived } from "#/lib/@types";
 
 export interface ChatContextType {
-  chatWith: IConnectedUser | undefined;
+  chatWith: IChat | undefined;
   chatID: string;
   messages: IMessageReceived[];
 }

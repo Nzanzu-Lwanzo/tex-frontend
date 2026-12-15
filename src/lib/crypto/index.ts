@@ -1,20 +1,27 @@
 import { cryptAlgo, keysAlgoRSA } from "./algorithms";
-import { validateDataToEncrypt } from "./helpers";
+import {
+  fromCryptoToBuffer,
+  fromCryptoToString,
+  validateDataToEncrypt,
+} from "./helpers";
 
-export const getKeysPair = async () =>
-  await crypto.subtle.generateKey(keysAlgoRSA, true, ["decrypt", "decrypt"]);
+export const getKeysPair = async <T extends JsonWebKey | ArrayBuffer>(
+  exportAs: "string" | "buffer",
+) => {
+  const keys = await crypto.subtle.generateKey(keysAlgoRSA, true, [
+    "decrypt",
+    "decrypt",
+  ]);
 
-export const fromCryptoToBuffer = async (keys: CryptoKeyPair) => {
-  return {
-    public: await crypto.subtle.exportKey("spki", keys.publicKey),
-    private: await crypto.subtle.exportKey("pkcs8", keys.privateKey),
-  };
-};
+  switch (exportAs) {
+    case "string": {
+      return fromCryptoToString(keys) as Promise<{ public: T; private: T }>;
+    }
 
-export const fromCryptoToString = async (keys: CryptoKeyPair) => {
-  return {
-    public: await crypto.subtle.exportKey("jwk", keys.publicKey),
-  };
+    case "buffer": {
+      return fromCryptoToBuffer(keys) as Promise<{ public: T; private: T }>;
+    }
+  }
 };
 
 export const encrypt = async (plainText: string, key: CryptoKey) => {
