@@ -33,7 +33,7 @@ export function MessageList({ messages }: MessageListProps) {
       aria-live="polite"
     >
       {messages?.map((message) => {
-        const isSent = message.senderID === appCtx?.device?.id;
+        const isSent = message.sender.user.id === appCtx?.device?.id;
 
         return (
           <div

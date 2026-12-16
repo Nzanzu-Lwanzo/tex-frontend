@@ -148,13 +148,15 @@ const useGetChat = (chatID: string, peerID?: string) => {
             `${VITE_SERVER_URI}/chat/messages/${chatID}`,
           );
           if (!response.ok) throw new Error("CHAT_MESSAGES_FETCH_FAILED");
-          return (await response.json()) as IMessageReceived[];
+          return (await response.json()) as { messages: IMessageReceived[] };
         },
       },
     ],
   });
 
-  return { chat, messages };
+  console.log("Messages : ", messages);
+
+  return { chat, messages: messages?.messages };
 };
 
 export default useGetChat;
