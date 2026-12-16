@@ -12,7 +12,7 @@ export function ChatsList() {
   const conversations = chats
     .map((chat) => ({
       chat,
-      otherProfile: chat.profile.find(
+      otherProfile: chat.profiles.find(
         (profile) => profile.user.id !== device?.id,
       ),
     }))
@@ -54,7 +54,7 @@ export function ChatsList() {
       ) : (
         <ul className="m-0 list-none p-0">
           {conversations.map(({ chat, otherProfile }) => {
-            const latestMessage = chat.messages.at(-1);
+            const latestMessage = (chat.messages || [])?.at(-1);
             const activityDate = latestMessage?.createdAt ?? chat.createdAt;
 
             return (

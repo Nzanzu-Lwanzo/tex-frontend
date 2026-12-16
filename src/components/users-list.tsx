@@ -1,14 +1,11 @@
 import { UserRow } from "./user-row";
-import { useNavigate } from "@tanstack/react-router";
 import useAppContext from "#/lib/contexts/app/use";
-import { APP_ENUM } from "#/lib/enums";
 
 type UserListProps = {
   query: string;
 };
 
 export function UserList({ query }: UserListProps) {
-  const navigate = useNavigate();
   const ctx = useAppContext();
   const users = ctx?.users ?? [];
 
@@ -38,20 +35,7 @@ export function UserList({ query }: UserListProps) {
       </div>
       <ul className="m-0 list-none p-0">
         {users.map((user) => (
-          <UserRow
-            key={user.id}
-            user={user}
-            onStartChat={() =>
-              navigate({
-                to: "/chat/$chatID",
-                // Since this component represents the users we have no chat with
-                params: { chatID: APP_ENUM.NO_CHAT_DEFAULT_SEGMENT },
-                search: {
-                  peerID: user.id,
-                },
-              })
-            }
-          />
+          <UserRow key={user.id} user={user} />
         ))}
       </ul>
     </section>
