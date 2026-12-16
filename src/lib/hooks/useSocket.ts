@@ -1,9 +1,6 @@
 import { useEffect, useState } from "react";
-import type { IConnectedUser } from "../@types";
 import { io, type Socket } from "socket.io-client";
 import { VITE_SERVER_URI } from "../constants";
-import { useQueryClient } from "@tanstack/react-query";
-import { QUERY_KEYS } from "../enums";
 import { toast } from "react-fox-toast";
 import useDevice from "./useDevice";
 
@@ -15,7 +12,7 @@ const useSocket = () => {
 
   const [isConnected, setIsConnected] = useState(false);
 
-  const queryClient = useQueryClient();
+  // const queryClient = useQueryClient();
 
   // Connect to the WebSocket server
   useEffect(() => {
@@ -38,6 +35,7 @@ const useSocket = () => {
         connectionIssueNotified = false;
       }
     };
+
     const onSocketDisconnect = (reason: string) => {
       setIsConnected(false);
 
@@ -46,11 +44,16 @@ const useSocket = () => {
         toast.error("Connexion interrompue. Tentative de reconnexion...");
       }
     };
+
     const onSocketConnectError = () => {
       if (connectionIssueNotified) return;
       connectionIssueNotified = true;
       toast.error("Impossible de joindre le serveur.");
     };
+
+    /*
+    // TODO : Uncomment and fix later on
+
     const onUserOnline = (data: IConnectedUser) => {
       // List of users
       queryClient.setQueryData<IConnectedUser[]>(
@@ -105,13 +108,14 @@ const useSocket = () => {
         },
       );
     };
+    */
 
     client.on("connect", onSocketConnect);
     client.on("disconnect", onSocketDisconnect);
     client.on("connect_error", onSocketConnectError);
-    client.on("useronline", onUserOnline);
-    client.on("useroffline", onUserOffline);
-    client.on("userleft", onUserLeft);
+    // client.on("useronline", onUserOnline);
+    // client.on("useroffline", onUserOffline);
+    // client.on("userleft", onUserLeft);
 
     setSocketClient(client);
     client.connect();
@@ -120,12 +124,16 @@ const useSocket = () => {
       client.off("connect", onSocketConnect);
       client.off("disconnect", onSocketDisconnect);
       client.off("connect_error", onSocketConnectError);
-      client.off("useronline", onUserOnline);
-      client.off("useroffline", onUserOffline);
-      client.off("userleft", onUserLeft);
+      // client.off("useronline", onUserOnline);
+      // client.off("useroffline", onUserOffline);
+      // client.off("userleft", onUserLeft);
       client.disconnect();
     };
-  }, [device, exists, queryClient]);
+  }, [
+    device,
+    exists,
+    // queryClient
+  ]);
 
   return { device, isConnected, socketClient, setSocketClient };
 };

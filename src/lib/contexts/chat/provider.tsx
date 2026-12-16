@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { ChatContext } from "./context";
-import type { IConnectedUser, IMessageReceived } from "#/lib/@types";
+import type { IMessageReceived } from "#/lib/@types";
 import { useQueryClient } from "@tanstack/react-query";
 import { QUERY_KEYS } from "#/lib/enums";
 import useAppContext from "../app/use";
@@ -40,6 +40,9 @@ export default function ChatContextProvider({
       );
     };
 
+    /*
+    // TODO : Uncomment and fix later on
+
     const onUserLeft = ({ deviceID }: { deviceID: string }) => {
       // Remove from users list
       queryClient.setQueryData<IConnectedUser[]>(
@@ -70,13 +73,14 @@ export default function ChatContextProvider({
         );
       }
     };
+    */
 
     socket?.on("message", receiveMessage);
-    socket?.on("userleft", onUserLeft);
+    // socket?.on("userleft", onUserLeft);
 
     return () => {
       socket?.removeListener("message", receiveMessage);
-      socket?.off("userleft", onUserLeft);
+      // socket?.off("userleft", onUserLeft);
     };
   }, [ctx?.socket, queryClient, chatID]);
 
