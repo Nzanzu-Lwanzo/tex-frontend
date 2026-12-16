@@ -20,8 +20,10 @@ const config = defineConfig({
     allowedHosts: true,
     host: "0.0.0.0",
     https: {
-      key: fs.readFileSync(path.resolve(__dirname, "certs/key.pem")),
-      cert: fs.readFileSync(path.resolve(__dirname, "certs/cert.pem")),
+      key: fs.readFileSync(path.resolve(import.meta.dirname, "certs/key.pem")),
+      cert: fs.readFileSync(
+        path.resolve(import.meta.dirname, "certs/cert.pem"),
+      ),
     },
   },
 });
