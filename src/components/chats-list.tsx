@@ -62,7 +62,7 @@ export function ChatsList() {
                 <Link
                   className="flex min-h-[74px] items-center gap-3 py-3 transition hover:bg-[#f1f5f1] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#28583e] sm:min-h-[82px] sm:gap-[14px] sm:px-2"
                   to="/chat/$chatID"
-                  params={{ chatID: otherProfile.user.id }}
+                  params={{ chatID: chat.id }}
                 >
                   <UserAvatar
                     initials={getInitials(otherProfile.user.name)}
