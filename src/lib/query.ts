@@ -10,7 +10,10 @@ const client = new QueryClient({
     },
   }),
   mutationCache: new MutationCache({
-    onError: () => toast.error(requestErrorMessage),
+    onError: (error) => {
+      console.log(error);
+      toast.error(requestErrorMessage);
+    },
   }),
   defaultOptions: {
     queries: {
