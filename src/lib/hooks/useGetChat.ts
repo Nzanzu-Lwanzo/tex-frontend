@@ -1,5 +1,5 @@
-import { useQueries, useQueryClient } from "@tanstack/react-query";
-import { APP_ENUM, QUERY_KEYS } from "../enums";
+import { useQueries } from "@tanstack/react-query";
+import { QUERY_KEYS } from "../enums";
 import db from "../db";
 import { fetchWithCreds } from "../fetcher";
 import { VITE_SERVER_URI } from "../constants";
@@ -18,7 +18,6 @@ import useCreateChat from "./useCreateChat";
  */
 const useGetChat = (chatID: string, peerID?: string) => {
   const { getProfiles } = useChatProfiles();
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   const { mutateAsync: joinChat } = useJoinChat(chatID);
@@ -77,34 +76,6 @@ const useGetChat = (chatID: string, peerID?: string) => {
 
                 if (!pubKey || !privKey)
                   throw new Error("FAILED_GENERATING_KEYS");
-
-                // In case no chat exists (client side tweak)
-                if (chatID === APP_ENUM.NO_CHAT_DEFAULT_SEGMENT) {
-                  if (!peerID) return;
-                  // Create it
-                  const newChat = await handleChatNotFound({
-                    peerID,
-                    privKey,
-                    pubKey,
-                  });
-
-                  // Manage cache
-                  queryClient.setQueryData(
-                    [QUERY_KEYS.CHAT_WITH, newChat.id],
-                    () => newChat,
-                  );
-
-                  // Navigate to the newly created chat
-                  navigate({
-                    to: "/chat/$chatID",
-                    params: { chatID: newChat.id },
-                  });
-
-                  // Do no return because this data could be saved as
-                  // [QUERY_KEYS.CHAT_WITH, APP_ENUM.NO_CHAT_DEFAULT_SEGMENT]
-                  // which is not a unique key.
-                  return;
-                }
 
                 // First check if there's a Chat on the server
                 const response = await fetchWithCreds(
