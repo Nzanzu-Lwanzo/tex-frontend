@@ -6,12 +6,15 @@ export const saveChatToStore = async (
   keys: { privKey: JsonWebKey; pubKey: JsonWebKey },
 ) => {
   const { privKey, pubKey } = keys;
-  return await db.chats.put({
-    id: chat.id,
-    pubKey,
-    privKey,
-    messages: chat.messages,
-    profiles: chat.profiles,
-    createdAt: chat.createdAt,
-  });
+  return await db.chats.put(
+    {
+      id: chat.id,
+      pubKey,
+      privKey,
+      messages: chat.messages,
+      profiles: chat.profiles,
+      createdAt: chat.createdAt,
+    },
+    chat.id,
+  );
 };
