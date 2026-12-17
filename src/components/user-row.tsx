@@ -4,9 +4,9 @@ import { UserAvatar } from "./user-avatar";
 import { getInitials } from "#/lib/helpers";
 import useCreateChat from "#/lib/hooks/useCreateChat";
 import { getKeysPair } from "#/lib/crypto";
-import { saveChatToStore } from "#/lib/db/helpers";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import db from "#/lib/db";
 
 type UserRowProps = {
   user: IConnectedUser;
@@ -23,7 +23,7 @@ export function UserRow({ user }: UserRowProps) {
       const keys = await getKeysPair<JsonWebKey>("string");
       const { private: privKey, public: pubKey } = keys;
       const chat = await mutateAsync({ ids: [user.id], pubKey });
-      await saveChatToStore(chat, { privKey, pubKey });
+      await db.chats.put({ ...chat, privKey, pubKey }, chat.id);
       navigate({ to: "/chat/$chatID", params: { chatID: chat.id } });
     } finally {
       setCreating(false);
