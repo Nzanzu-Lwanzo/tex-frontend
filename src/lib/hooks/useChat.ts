@@ -19,19 +19,17 @@ const useChat = (chatID: string) => {
   const { mutateAsync: joinChat } = useJoinChat(chatID);
 
   const handleChatFoundToUpdate = async ({
-    data,
     privKey,
     profileID,
     pubKey,
   }: {
-    data: IChat;
     privKey: JsonWebKey;
     pubKey: JsonWebKey;
     profileID: string;
   }) => {
-    await joinChat({ pubKey, profileID });
-    await saveChatToStore(data, { privKey, pubKey });
-    return data;
+    const updatedChat = await joinChat({ pubKey, profileID });
+    await saveChatToStore(updatedChat, { privKey, pubKey });
+    return updatedChat;
   };
 
   // Queries : get chat / get messages
@@ -63,7 +61,6 @@ const useChat = (chatID: string) => {
       const { me } = getProfiles(data.profiles);
       if (!me) throw new Error("NO_PROFILE_EXISTS");
       return await handleChatFoundToUpdate({
-        data,
         privKey,
         profileID: me.id,
         pubKey,
