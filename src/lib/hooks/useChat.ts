@@ -50,15 +50,12 @@ const useChat = (chatID: string) => {
 
       const keys = await getKeysPair<JsonWebKey>("string");
       const { public: pubKey, private: privKey } = keys;
-      console.log({ pubKey, privKey }, " are the keys");
 
       if (!pubKey || !privKey) throw new Error("FAILED_GENERATING_KEYS");
 
       const response = await fetchWithCreds(
         `${VITE_SERVER_URI}/chat/${chatID}`,
       );
-
-      console.log("GET CHAT FROM THE SERVER");
 
       if (!response.ok) throw new Error("ERROR_RETRIEVING_CHAT");
 
