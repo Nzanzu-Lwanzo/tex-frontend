@@ -3,7 +3,6 @@ import { MessageList } from "./message-list";
 import { MessageComposer } from "./message-composer";
 import useChatContext from "#/lib/contexts/chat/use";
 import useChatProfiles from "#/lib/hooks/useChatProfiles";
-import { Link } from "@tanstack/react-router";
 
 export function Conversation() {
   const ctx = useChatContext();
@@ -24,14 +23,9 @@ export function Conversation() {
           Rejoindre la conversation
         </h1>
         <p className="m-0 mt-2 max-w-sm text-sm text-[#7d8981]">
-          La conversation est en préparation. Vous serez bientôt connecté.
+          Préparation des opérations de cryptographie. <br />
+          Vous serez bientôt connecté.
         </p>
-        <Link
-          className="mt-5 rounded-lg border border-[#dfe6e0] px-4 py-2 text-sm font-medium text-[#365c45] transition hover:bg-[#f1f5f1]"
-          to="/"
-        >
-          Retour aux personnes
-        </Link>
       </section>
     );
   }
