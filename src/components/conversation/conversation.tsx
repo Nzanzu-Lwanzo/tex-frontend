@@ -3,11 +3,15 @@ import { MessageList } from "./message-list";
 import { MessageComposer } from "./message-composer";
 import useChatContext from "#/lib/contexts/chat/use";
 import useChatProfiles from "#/lib/hooks/useChatProfiles";
+import NoPeerPubKeyPlaceholder from "./no-peer-pub-key";
 
 export function Conversation() {
   const ctx = useChatContext();
   const currentChat = ctx?.currentChat;
   const { getProfiles } = useChatProfiles();
+  const { peer } = currentChat
+    ? getProfiles(currentChat.profiles)
+    : { peer: undefined };
 
   if (!currentChat) {
     return (
@@ -30,7 +34,6 @@ export function Conversation() {
     );
   }
 
-  const { peer } = getProfiles(currentChat.profiles);
   if (!peer) {
     return (
       <section
@@ -50,6 +53,8 @@ export function Conversation() {
 
   const { user } = peer;
   const messages = ctx?.messages;
+
+  if (!peer.pubKey) return <NoPeerPubKeyPlaceholder peer={peer} />;
 
   return (
     <section

@@ -7,6 +7,7 @@ export enum QUERY_KEYS {
   CHATS = "chats",
   CHAT_WITH = "chat-with",
   CHAT_MESSAGES = "chat-messages",
+  PEER_PUB_KEY = "peer-pub-key",
 }
 
 export enum MUTATION_KEYS {
