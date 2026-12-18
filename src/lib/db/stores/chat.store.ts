@@ -1,10 +1,7 @@
-import type { IChatProfile, IMessageReceived } from "#/lib/@types";
+import type { IChat } from "#/lib/@types";
 
-export interface IChatStore {
-  id: string;
+export interface IChatStore extends IChat {
   privKey: JsonWebKey;
   pubKey: JsonWebKey;
-  profiles: [IChatProfile, IChatProfile];
-  messages: IMessageReceived[];
   createdAt: string;
 }

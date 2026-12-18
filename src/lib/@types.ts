@@ -58,6 +58,8 @@ export type IChat = {
   profiles: [IChatProfile, IChatProfile];
   messages: IMessageReceived[];
   createdAt: string;
+  key?: string;
+  keyAuthorID?: string;
 };
 
 export type ICreateChat = {
