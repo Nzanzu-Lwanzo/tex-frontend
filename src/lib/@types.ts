@@ -33,6 +33,8 @@ export type IMessageToSend = {
   chatID: string;
   // socketID of the sendee
   socketID: string;
+  // profileID of the sender
+  profileID: string;
 };
 
 export type IMessageReceived = {

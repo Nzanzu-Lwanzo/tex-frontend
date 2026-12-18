@@ -32,8 +32,8 @@ export function MessageComposer() {
     if (text.trim().length === 0) return;
     if (!chatCtx?.currentChat) return;
     const chat = chatCtx.currentChat;
-    const { peer } = getProfiles(chat.profiles);
-    if (!peer) return;
+    const { peer, me } = getProfiles(chat.profiles);
+    if (!peer || !me) return;
 
     /**
      * WHY IS THE MESSAGE ID GENERATED CLIENT SIDE ?
@@ -81,6 +81,7 @@ export function MessageComposer() {
       text: await aesEncrypt(text, chatKey),
       chatID: chat.id,
       socketID: peer?.user.socketId,
+      profileID: me.id,
     };
 
     socket.emit("message", toSend);
