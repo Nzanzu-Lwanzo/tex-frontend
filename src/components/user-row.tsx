@@ -20,7 +20,7 @@ export function UserRow({ user }: UserRowProps) {
   const createChat = async () => {
     setCreating(true);
     try {
-      const keys = await getRsaKeys<JsonWebKey>("string");
+      const keys = await getRsaKeys();
       const { private: privKey, public: pubKey } = keys;
       const chat = await mutateAsync({ ids: [user.id], pubKey });
       await db.chats.put({ ...chat, privKey, pubKey }, chat.id);

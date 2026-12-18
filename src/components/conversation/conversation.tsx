@@ -62,7 +62,7 @@ export function Conversation() {
       aria-label={`Chat with ${user.name}`}
     >
       <ConversationHeader user={user} />
-      <MessageList messages={messages || []} />
+      <MessageList messages={messages || []} chatID={ctx.chatID} />
       <MessageComposer />
     </section>
   );

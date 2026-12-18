@@ -36,7 +36,7 @@ const useChat = (chatID: string) => {
       // If I have no pubKey on the server, generate and save one
       if (!me.pubKey) {
         // Generate the cryptographic keys
-        const keys = await getRsaKeys<JsonWebKey>("string");
+        const keys = await getRsaKeys();
         const { public: pubKey, private: privKey } = keys;
 
         if (!pubKey || !privKey) throw new Error("FAILED_GENERATING_KEYS");
