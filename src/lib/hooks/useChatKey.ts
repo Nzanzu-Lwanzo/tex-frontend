@@ -20,12 +20,19 @@ const useChatKey = (chatID: string) => {
 
   const { mutateAsync } = useMutation({
     mutationKey: [MUTATION_KEYS.SAVE_CHAT_KEY, chatID],
-    mutationFn: async ({ key }: { key: string; localAesKey: string }) => {
+    mutationFn: async ({
+      key,
+      profileID,
+    }: {
+      key: string;
+      profileID: string;
+      localAesKey: string;
+    }) => {
       const response = await fetchWithCreds(
         `${VITE_SERVER_URI}/chat/${chatID}/key`,
         {
           method: "PATCH",
-          body: JSON.stringify({ key }),
+          body: JSON.stringify({ key, profileID }),
           headers: {
             "Content-Type": "application/json",
           },
@@ -85,13 +92,16 @@ const useChatKey = (chatID: string) => {
 
   const genAndSave = async () => {
     if (!chat) throw new Error("NO_CHAT");
-    const { peer } = getProfiles(chat.profiles);
+    const { peer, me } = getProfiles(chat.profiles);
     if (!peer?.pubKey) throw new Error("ENCRYPTION_FAILED");
+    if (!me) throw new Error("NO_PROFILE_EXISTS_TO_OWN_KEY");
 
     const rawKey = await getAesKey();
     const wrappedKey = await encryptAesKey(rawKey, peer.pubKey);
     await mutateAsync({
       key: wrappedKey,
+      // The server needs to record who generated the key
+      profileID: me.id,
       // Not sent to the server but needed in onSuccess.variables
       localAesKey: fromArrayBufferToString(rawKey),
     });
