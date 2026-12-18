@@ -67,12 +67,12 @@ export const fromAesRawToCrypto = async (key: ArrayBuffer) => {
 };
 
 // This converts an array buffer to string
-export const fromAesRawToString = (buffer: ArrayBuffer) => {
+export const fromArrayBufferToString = (buffer: ArrayBuffer) => {
   const bytes = new Uint8Array(buffer);
   return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""));
 };
 
-export const fromStringToAesRaw = (str: string) => {
+export const fromStringToArrayBuffer = (str: string) => {
   const binary = atob(str);
-  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0)).buffer;
 };
