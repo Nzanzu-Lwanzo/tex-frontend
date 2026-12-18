@@ -11,13 +11,12 @@ import useDevice from "#/lib/hooks/useDevice";
 import useChatKey from "#/lib/hooks/useChatKey";
 import { useParams } from "@tanstack/react-router";
 import { aesEncrypt } from "#/lib/crypto/aes-gcm";
-import { fromStringToArrayBuffer } from "#/lib/crypto/helpers";
 
 export function MessageComposer() {
   const { chatID } = useParams({ from: "/chat/$chatID" });
   const appCtx = useAppContext();
   const chatCtx = useChatContext();
-  const { genAndSave } = useChatKey(chatID);
+  const { getOrCreate } = useChatKey(chatID);
 
   const { exists, device: user } = useDevice();
   const socket = appCtx?.socket;
@@ -75,14 +74,11 @@ export function MessageComposer() {
     );
 
     // ENCRYPT MESSAGE TEXT ===================
-    let chatKey = chat.key;
-    if (!chatKey) {
-      chatKey = await genAndSave();
-    }
+    const chatKey = await getOrCreate();
 
     const toSend: IMessageToSend = {
       id: msgID,
-      text: await aesEncrypt(text, fromStringToArrayBuffer(chatKey)),
+      text: await aesEncrypt(text, chatKey),
       chatID: chat.id,
       socketID: peer?.user.socketId,
     };
