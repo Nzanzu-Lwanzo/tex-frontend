@@ -1,32 +1,46 @@
-import { aesAlgoParams, keysAlgoRSA } from "./algorithms";
-import { fromCryptoToBuffer, fromCryptoToJWK } from "./helpers";
+import { aesAlgoParams, keysAlgoRSA, rsaAlgoParams } from "./algorithms";
+import {
+  fromArrayBufferToString,
+  fromCryptoToJWK,
+  fromStringToArrayBuffer,
+  importRsaPrivateKey,
+  importRsaPublicKey,
+} from "./helpers";
 
-export const getRsaKeys = async <T extends JsonWebKey | ArrayBuffer>(
-  exportAs: "string" | "buffer",
-) => {
+export const getRsaKeys = async () => {
   const keys = await crypto.subtle.generateKey(keysAlgoRSA, true, [
-    "decrypt",
+    "encrypt",
     "decrypt",
   ]);
-
-  switch (exportAs) {
-    case "string": {
-      return fromCryptoToJWK(keys) as Promise<{ public: T; private: T }>;
-    }
-
-    case "buffer": {
-      return fromCryptoToBuffer(keys) as Promise<{ public: T; private: T }>;
-    }
-  }
+  return fromCryptoToJWK(keys);
 };
 
-export const getAesKey = async (exportAs?: "raw") => {
+export const getAesKey = async () => {
   const key = await crypto.subtle.generateKey(aesAlgoParams, true, [
     "encrypt",
     "decrypt",
   ]);
+  return crypto.subtle.exportKey("raw", key);
+};
 
-  return exportAs && exportAs === "raw"
-    ? await crypto.subtle.exportKey("raw", key)
-    : key;
+export const encryptAesKey = async (
+  rawKey: ArrayBuffer,
+  peerPublicKey: JsonWebKey,
+) => {
+  const key = await importRsaPublicKey(peerPublicKey);
+  const encryptedKey = await crypto.subtle.encrypt(rsaAlgoParams, key, rawKey);
+  return fromArrayBufferToString(encryptedKey);
+};
+
+export const decryptAesKey = async (
+  encryptedKey: string,
+  privateKey: JsonWebKey,
+) => {
+  const key = await importRsaPrivateKey(privateKey);
+  const rawKey = await crypto.subtle.decrypt(
+    rsaAlgoParams,
+    key,
+    fromStringToArrayBuffer(encryptedKey),
+  );
+  return rawKey;
 };

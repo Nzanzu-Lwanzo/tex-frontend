@@ -8,10 +8,7 @@ export const keysAlgoRSA: RsaHashedKeyGenParams = {
   publicExponent: new Uint8Array([0x01, 0x00, 0x01]),
 };
 
-export const keyAlgoAes = (): AesGcmParams => {
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  return {
-    iv,
-    name: aesAlgoParams.name,
-  };
-};
+export const createAesGcmParams = (iv: Uint8Array<ArrayBuffer>) => ({
+  iv,
+  name: aesAlgoParams.name,
+});
