@@ -65,3 +65,9 @@ export const fromAesJwkToCrypto = async (key: JsonWebKey) => {
     "decrypt",
   ]);
 };
+
+// This converts an array buffer to string
+export const fromArrayBufferToString = (buffer: ArrayBuffer) => {
+  const bytes = new Uint8Array(buffer);
+  return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""));
+};
