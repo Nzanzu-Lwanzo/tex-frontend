@@ -7,16 +7,19 @@ import type { IMessageReceived } from "../@types";
 const useChatMessages = (chatID: string) => {
   const { data } = useQuery({
     queryKey: [QUERY_KEYS.CHAT_MESSAGES, chatID],
-    queryFn: async () => {
+    queryFn: async (): Promise<IMessageReceived[]> => {
       const response = await fetchWithCreds(
         `${VITE_SERVER_URI}/chat/messages/${chatID}`,
       );
       if (!response.ok) throw new Error("CHAT_MESSAGES_FETCH_FAILED");
-      return (await response.json()) as { messages: IMessageReceived[] };
+      const { messages } = (await response.json()) as {
+        messages: IMessageReceived[];
+      };
+      return messages;
     },
   });
 
-  return { data: data?.messages };
+  return { data };
 };
 
 export default useChatMessages;

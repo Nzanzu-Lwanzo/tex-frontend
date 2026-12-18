@@ -3,16 +3,19 @@ import { io, type Socket } from "socket.io-client";
 import { VITE_SERVER_URI } from "../constants";
 import { toast } from "react-fox-toast";
 import useDevice from "./useDevice";
+import { useQueryClient } from "@tanstack/react-query";
+import { QUERY_KEYS } from "../enums";
+import type { IConnectedUser, ISocketsEventUser } from "../@types";
+import { updateUserPresence } from "../helpers";
 
 const useSocket = () => {
   const { device, exists } = useDevice();
+  const queryClient = useQueryClient();
   const [socketClient, setSocketClient] = useState<Socket | undefined>(
     undefined,
   );
 
   const [isConnected, setIsConnected] = useState(false);
-
-  // const queryClient = useQueryClient();
 
   // Connect to the WebSocket server
   useEffect(() => {
@@ -51,71 +54,26 @@ const useSocket = () => {
       toast.error("Impossible de joindre le serveur.");
     };
 
-    /*
-    // TODO : Uncomment and fix later on
+    const onUserOnline = (data: ISocketsEventUser) =>
+      updateUserPresence(queryClient, data, true);
 
-    const onUserOnline = (data: IConnectedUser) => {
-      // List of users
-      queryClient.setQueryData<IConnectedUser[]>(
-        [QUERY_KEYS.USERS],
-        (users) => {
-          if (!users) return users;
-          const idx = users.findIndex((user) => user.id === data.id);
-          if (idx === -1) return [data, ...users];
-          return users.toSpliced(idx, 1, { ...data, isConnected: true });
-        },
-      );
+    const onUserOffline = (data: ISocketsEventUser) =>
+      updateUserPresence(queryClient, data, false);
 
-      // Single user to chat with
-      queryClient.setQueryData<IConnectedUser>(
-        [QUERY_KEYS.CHAT_WITH, data.id],
-        (user) => {
-          if (!user) return data;
-          return { ...user, isConnected: true };
-        },
+    const onUserLeft = (data: ISocketsEventUser) => {
+      updateUserPresence(queryClient, data, false);
+      const userIDs = new Set(data.profiles.map((profile) => profile.userID));
+      queryClient.setQueryData<IConnectedUser[]>([QUERY_KEYS.USERS], (users) =>
+        users?.filter((user) => !userIDs.has(user.id)),
       );
     };
-
-    const onUserOffline = (data: IConnectedUser) => {
-      // List of users
-      queryClient.setQueryData<IConnectedUser[]>(
-        [QUERY_KEYS.USERS],
-        (users) => {
-          if (!users) return users;
-          const idx = users.findIndex((user) => user.id === data.id);
-          if (idx === -1) return users;
-          return users.toSpliced(idx, 1, { ...data, isConnected: false });
-        },
-      );
-
-      // Single user to chat with
-      queryClient.setQueryData<IConnectedUser>(
-        [QUERY_KEYS.CHAT_WITH, data.id],
-        (user) => {
-          if (!user) return data;
-          return { ...user, isConnected: false };
-        },
-      );
-    };
-
-    const onUserLeft = ({ deviceID }: { deviceID: string }) => {
-      // Remove from users list
-      queryClient.setQueryData<IConnectedUser[]>(
-        [QUERY_KEYS.USERS],
-        (users) => {
-          if (!users) return users;
-          return users.filter((user) => user.id !== deviceID);
-        },
-      );
-    };
-    */
 
     client.on("connect", onSocketConnect);
     client.on("disconnect", onSocketDisconnect);
     client.on("connect_error", onSocketConnectError);
-    // client.on("useronline", onUserOnline);
-    // client.on("useroffline", onUserOffline);
-    // client.on("userleft", onUserLeft);
+    client.on("useronline", onUserOnline);
+    client.on("useroffline", onUserOffline);
+    client.on("userleft", onUserLeft);
 
     setSocketClient(client);
     client.connect();
@@ -124,16 +82,12 @@ const useSocket = () => {
       client.off("connect", onSocketConnect);
       client.off("disconnect", onSocketDisconnect);
       client.off("connect_error", onSocketConnectError);
-      // client.off("useronline", onUserOnline);
-      // client.off("useroffline", onUserOffline);
-      // client.off("userleft", onUserLeft);
+      client.off("useronline", onUserOnline);
+      client.off("useroffline", onUserOffline);
+      client.off("userleft", onUserLeft);
       client.disconnect();
     };
-  }, [
-    device,
-    exists,
-    // queryClient
-  ]);
+  }, [device, exists, queryClient]);
 
   return { device, isConnected, socketClient, setSocketClient };
 };

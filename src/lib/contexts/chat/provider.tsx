@@ -1,6 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { ChatContext } from "./context";
-import type { IMessageReceived } from "#/lib/@types";
+import type { IMessageReceived, ISocketsEventUser } from "#/lib/@types";
 import { useQueryClient } from "@tanstack/react-query";
 import { QUERY_KEYS } from "#/lib/enums";
 import useAppContext from "../app/use";
@@ -27,52 +27,32 @@ export default function ChatContextProvider({
         [QUERY_KEYS.CHAT_MESSAGES, chatID],
         (messages) => {
           if (!messages) return [message];
+          const existingIndex = messages.findIndex(
+            (cachedMessage) => cachedMessage.id === message.id,
+          );
+          // The server echo replaces the optimistic message with the same ID.
+          if (existingIndex !== -1)
+            return messages.toSpliced(existingIndex, 1, message);
           return [...messages, message];
         },
       );
     };
 
-    /*
-    // TODO : Uncomment and fix later on
-
-    const onUserLeft = ({ deviceID }: { deviceID: string }) => {
-      // Remove from users list
-      queryClient.setQueryData<IConnectedUser[]>(
-        [QUERY_KEYS.USERS],
-        (users) => {
-          if (!users) return users;
-          return users.filter((user) => user.id !== deviceID);
-        },
+    const onUserLeft = ({ profiles }: ISocketsEventUser) => {
+      const peerIDs = new Set(profiles.map((profile) => profile.userID));
+      queryClient.setQueryData<IMessageReceived[]>(
+        [QUERY_KEYS.CHAT_MESSAGES, chatID],
+        (messages) =>
+          messages?.filter((message) => !peerIDs.has(message.sender.user.id)),
       );
-
-      if (chatID) {
-        // Mark user as disconnected
-        queryClient.setQueryData<IConnectedUser>(
-          [QUERY_KEYS.CHAT_WITH, chatID],
-          (currentChat) => {
-            if (!currentChat) return currentChat;
-            return { ...currentChat, isConnected: false };
-          },
-        );
-
-        // Delete all the messages sent by that user
-        queryClient.setQueryData<IMessageReceived[]>(
-          [QUERY_KEYS.CHAT_MESSAGES, chatID],
-          (messages) => {
-            // TODO : Implement this
-            return messages;
-          },
-        );
-      }
     };
-    */
 
     socket?.on("message", receiveMessage);
-    // socket?.on("userleft", onUserLeft);
+    socket?.on("userleft", onUserLeft);
 
     return () => {
       socket?.removeListener("message", receiveMessage);
-      // socket?.off("userleft", onUserLeft);
+      socket?.off("userleft", onUserLeft);
     };
   }, [ctx?.socket, queryClient, chatID]);
 

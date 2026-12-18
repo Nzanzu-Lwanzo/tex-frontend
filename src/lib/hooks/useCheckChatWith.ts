@@ -1,12 +1,9 @@
-import type { IConnectedUserInSocketEvents } from "../@types";
+import type { ISocketsEventUser } from "../@types";
 
 const useCheckChatWith = () => {
   return {
-    haveChatWith: (
-      userID: string,
-      profiles: IConnectedUserInSocketEvents["profiles"],
-    ) => {
-      return profiles.some((profile) => profile.chat.profiles.includes(userID));
+    haveChatWith: (userID: string, profiles: ISocketsEventUser["profiles"]) => {
+      return profiles.some((profile) => profile.userID === userID);
     },
   };
 };

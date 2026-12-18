@@ -10,13 +10,21 @@ export type AvatarTone =
   | "lavender"
   | "mint";
 
-export type IConnectedUser = {
+export interface IConnectedUser {
   id: string;
   name: string;
   isConnected: boolean;
   lastConnected: string;
   socketId: string;
-};
+}
+
+export interface ISocketsEventUser {
+  profiles: {
+    id: string;
+    userID: string;
+    chatID: string;
+  }[];
+}
 
 export type IMessageToSend = {
   id: string; // ID of the message (client-side generated)
