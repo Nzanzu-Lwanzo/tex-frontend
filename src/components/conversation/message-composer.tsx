@@ -6,47 +6,29 @@ import useChatContext from "#/lib/contexts/chat/use";
 import { useQueryClient } from "@tanstack/react-query";
 import { QUERY_KEYS } from "#/lib/enums";
 import { v4 } from "uuid";
+import useChatProfiles from "#/lib/hooks/useChatProfiles";
+import useDevice from "#/lib/hooks/useDevice";
 
 export function MessageComposer() {
   const appCtx = useAppContext();
   const chatCtx = useChatContext();
 
-  const user = appCtx?.device;
-  const currentChat = chatCtx?.currentChat;
+  const { exists, device: user } = useDevice();
   const socket = appCtx?.socket;
   const isSocketConnected = socket?.connected ?? false;
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
 
+  const { getProfiles } = useChatProfiles();
+
   const sendMessage = () => {
-    if (
-      !text.trim() ||
-      !user ||
-      !currentChat ||
-      !chatCtx.chatID ||
-      !socket?.connected
-    ) {
-      return;
-    }
-    const msgID = v4();
-
-    // Optimistic update
-    queryClient.setQueryData<IMessageReceived[]>(
-      [QUERY_KEYS.CHAT_MESSAGES, chatCtx?.chatID],
-      (messages) => {
-        const optMsg: IMessageReceived = {
-          id: msgID, // Send this same id to the server
-          text,
-          sendeeID: currentChat.id,
-          senderID: user.id,
-          createdAt: new Date().toString(),
-        };
-
-        if (!messages) return [optMsg];
-
-        return [...messages, optMsg];
-      },
-    );
+    if (!exists || !socket || !socket?.connected || !user) return;
+    if (!text) return;
+    if (text.trim().length === 0) return;
+    if (!chatCtx?.currentChat) return;
+    const chat = chatCtx.currentChat;
+    const { peer } = getProfiles(chat.profiles);
+    if (!peer) return;
 
     /**
      * WHY IS THE MESSAGE ID GENERATED CLIENT SIDE ?
@@ -57,14 +39,40 @@ export function MessageComposer() {
      * Since we're doing an optimistic update, there's no way to target specific messages
      * but to give them ids that are guaranteed to remain the same.
      */
+    const msgID = v4();
+
+    // Optimistic update
+    queryClient.setQueryData<IMessageReceived[]>(
+      [QUERY_KEYS.CHAT_MESSAGES, chatCtx?.chatID],
+      (messages) => {
+        const optMsg: IMessageReceived = {
+          id: msgID, // Send this same id to the server
+          text,
+          sender: {
+            user: {
+              id: user.id,
+              name: user.name,
+              isConnected: true,
+              lastConnected: new Date().toString(),
+              // biome-ignore lint/style/noNonNullAssertion: <>
+              socketId: socket.id!,
+            },
+            pubKey: {},
+          },
+          createdAt: new Date(),
+        };
+
+        if (!messages) return [optMsg];
+
+        return [...messages, optMsg];
+      },
+    );
+
     const toSend: IMessageToSend = {
       id: msgID,
       text,
-      sendee: {
-        id: currentChat.id,
-        name: currentChat.name,
-        socketId: currentChat.socketId,
-      },
+      chatID: chat.id,
+      socketID: peer?.user.socketId,
     };
 
     socket.emit("message", toSend);

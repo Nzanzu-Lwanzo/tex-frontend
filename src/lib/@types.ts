@@ -27,10 +27,12 @@ export interface ISocketsEventUser {
 }
 
 export type IMessageToSend = {
-  id: string; // ID of the message (client-side generated)
-  // device of the sendee (must always be set)
-  roomID: string; // ID of the room message is sent to
+  // id of the message (generated client side for optimistic update purpose)
+  id: string;
   text: string;
+  chatID: string;
+  // socketID of the sendee
+  socketID: string;
 };
 
 export type IMessageReceived = {
