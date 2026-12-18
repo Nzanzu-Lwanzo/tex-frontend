@@ -1,9 +1,5 @@
-import { cryptAlgo, keysAlgoRSA } from "./algorithms";
-import {
-  fromCryptoToBuffer,
-  fromCryptoToJWK,
-  validateDataToEncrypt,
-} from "./helpers";
+import { aesAlgoParams, keysAlgoRSA } from "./algorithms";
+import { fromCryptoToBuffer, fromCryptoToJWK } from "./helpers";
 
 export const getRsaKeys = async <T extends JsonWebKey | ArrayBuffer>(
   exportAs: "string" | "buffer",
@@ -24,12 +20,13 @@ export const getRsaKeys = async <T extends JsonWebKey | ArrayBuffer>(
   }
 };
 
-export const encrypt = async (plainText: string, key: CryptoKey) => {
-  const data = validateDataToEncrypt(plainText);
-  return await crypto.subtle.encrypt(cryptAlgo, key, data);
-};
+export const getAesKey = async (exportAs?: "jwk") => {
+  const key = await crypto.subtle.generateKey(aesAlgoParams, true, [
+    "encrypt",
+    "decrypt",
+  ]);
 
-export const decrypt = async (crypted: BufferSource, key: CryptoKey) => {
-  const data = await crypto.subtle.decrypt(cryptAlgo, key, crypted);
-  return new String(data);
+  return exportAs && exportAs === "jwk"
+    ? await crypto.subtle.exportKey("jwk", key)
+    : key;
 };

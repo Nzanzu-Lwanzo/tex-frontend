@@ -9,7 +9,9 @@
  *
  */
 
-export const validateDataToEncrypt = (
+import { aesAlgoParams, rsaAlgoParams } from "./algorithms";
+
+export const validateRsaDataToEncrypt = (
   plainText: string,
 ): Uint8Array<ArrayBuffer> => {
   const buffer = new TextEncoder().encode(plainText);
@@ -48,4 +50,18 @@ export const fromCryptoToJWK = async (keys: CryptoKeyPair) => {
     public: await crypto.subtle.exportKey("jwk", keys.publicKey),
     private: await crypto.subtle.exportKey("jwk", keys.privateKey),
   };
+};
+
+export const fromRsaJwkToCrypto = async (key: JsonWebKey) => {
+  return await crypto.subtle.importKey("jwk", key, rsaAlgoParams, true, [
+    "encrypt",
+    "decrypt",
+  ]);
+};
+
+export const fromAesJwkToCrypto = async (key: JsonWebKey) => {
+  return await crypto.subtle.importKey("jwk", key, aesAlgoParams, true, [
+    "encrypt",
+    "decrypt",
+  ]);
 };
