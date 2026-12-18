@@ -5,4 +5,4 @@ export const keysAlgoRSA: RsaHashedKeyGenParams = {
   publicExponent: new Uint8Array([0x01, 0x00, 0x01]),
 };
 
-export const cryptAlgo: RsaOaepParams = { name: keysAlgoRSA.name };
+export const rsaAlgoParams: RsaOaepParams = { name: keysAlgoRSA.name };
