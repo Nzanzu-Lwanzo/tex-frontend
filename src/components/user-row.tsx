@@ -3,7 +3,7 @@ import type { IConnectedUser } from "#/lib/@types";
 import { UserAvatar } from "./user-avatar";
 import { getInitials } from "#/lib/helpers";
 import useCreateChat from "#/lib/hooks/useCreateChat";
-import { getKeysPair } from "#/lib/crypto";
+import { getRsaKeys } from "#/lib/crypto";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import db from "#/lib/db";
@@ -20,7 +20,7 @@ export function UserRow({ user }: UserRowProps) {
   const createChat = async () => {
     setCreating(true);
     try {
-      const keys = await getKeysPair<JsonWebKey>("string");
+      const keys = await getRsaKeys<JsonWebKey>("string");
       const { private: privKey, public: pubKey } = keys;
       const chat = await mutateAsync({ ids: [user.id], pubKey });
       await db.chats.put({ ...chat, privKey, pubKey }, chat.id);

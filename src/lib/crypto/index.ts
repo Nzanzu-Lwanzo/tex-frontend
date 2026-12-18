@@ -5,7 +5,7 @@ import {
   validateDataToEncrypt,
 } from "./helpers";
 
-export const getKeysPair = async <T extends JsonWebKey | ArrayBuffer>(
+export const getRsaKeys = async <T extends JsonWebKey | ArrayBuffer>(
   exportAs: "string" | "buffer",
 ) => {
   const keys = await crypto.subtle.generateKey(keysAlgoRSA, true, [

@@ -3,7 +3,7 @@ import { QUERY_KEYS } from "../enums";
 import { fetchWithCreds } from "../fetcher";
 import { VITE_SERVER_URI } from "../constants";
 import type { IChat } from "../@types";
-import { getKeysPair } from "../crypto";
+import { getRsaKeys } from "../crypto";
 import useChatProfiles from "./useChatProfiles";
 import useJoinChat from "./useJoinChat";
 import db from "../db";
@@ -36,7 +36,7 @@ const useChat = (chatID: string) => {
       // If I have no pubKey on the server, generate and save one
       if (!me.pubKey) {
         // Generate the cryptographic keys
-        const keys = await getKeysPair<JsonWebKey>("string");
+        const keys = await getRsaKeys<JsonWebKey>("string");
         const { public: pubKey, private: privKey } = keys;
 
         if (!pubKey || !privKey) throw new Error("FAILED_GENERATING_KEYS");
