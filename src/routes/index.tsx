@@ -27,8 +27,8 @@ function Home() {
         <PeoplePageHeading />
         <UserSearch query={query} onQueryChange={setQuery} />
 
-        <UserList query={query} />
         <ChatsList />
+        <UserList query={query} />
       </main>
     </div>
   );

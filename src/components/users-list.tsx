@@ -13,16 +13,6 @@ export function UserList({ query }: UserListProps) {
     user.name.toLowerCase().includes(query.trim().toLowerCase()),
   );
 
-  if (users.length === 0) {
-    return (
-      <p className="py-8 text-center text-[13px] text-[#828b85]">
-        {query.trim()
-          ? "Aucun utilisateur ne correspond à votre recherche."
-          : "Aucun utilisateur n'est en ligne pour le moment."}
-      </p>
-    );
-  }
-
   return (
     <section className="mt-[37px]" aria-labelledby="users-heading">
       <div className="flex items-center justify-between border-b border-[#e2e7e2] pb-3">
@@ -30,13 +20,19 @@ export function UserList({ query }: UserListProps) {
           id="users-heading"
           className="m-0 text-xs font-semibold text-[#46534b]"
         >
-          Tous les utilisateurs ({filteredUsers.length})
+          Utilisateurs ({filteredUsers.length})
         </h2>
       </div>
       <ul className="m-0 list-none p-0">
-        {users.map((user) => (
-          <UserRow key={user.id} user={user} />
-        ))}
+        {users.length === 0 ? (
+          <p className="py-8 text-center text-[13px] text-[#828b85]">
+            {query.trim()
+              ? "Aucun utilisateur ne correspond à votre recherche."
+              : "Aucun utilisateur à proposer pour le moment."}
+          </p>
+        ) : (
+          users.map((user) => <UserRow key={user.id} user={user} />)
+        )}
       </ul>
     </section>
   );
