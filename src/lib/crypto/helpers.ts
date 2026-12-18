@@ -59,15 +59,20 @@ export const fromRsaJwkToCrypto = async (key: JsonWebKey) => {
   ]);
 };
 
-export const fromAesJwkToCrypto = async (key: JsonWebKey) => {
-  return await crypto.subtle.importKey("jwk", key, aesAlgoParams, true, [
+export const fromAesRawToCrypto = async (key: ArrayBuffer) => {
+  return await crypto.subtle.importKey("raw", key, aesAlgoParams, true, [
     "encrypt",
     "decrypt",
   ]);
 };
 
 // This converts an array buffer to string
-export const fromArrayBufferToString = (buffer: ArrayBuffer) => {
+export const fromAesRawToString = (buffer: ArrayBuffer) => {
   const bytes = new Uint8Array(buffer);
   return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""));
+};
+
+export const fromStringToAesRaw = (str: string) => {
+  const binary = atob(str);
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 };

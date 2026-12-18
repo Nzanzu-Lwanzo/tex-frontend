@@ -20,13 +20,13 @@ export const getRsaKeys = async <T extends JsonWebKey | ArrayBuffer>(
   }
 };
 
-export const getAesKey = async (exportAs?: "jwk") => {
+export const getAesKey = async (exportAs?: "raw") => {
   const key = await crypto.subtle.generateKey(aesAlgoParams, true, [
     "encrypt",
     "decrypt",
   ]);
 
-  return exportAs && exportAs === "jwk"
-    ? await crypto.subtle.exportKey("jwk", key)
+  return exportAs && exportAs === "raw"
+    ? await crypto.subtle.exportKey("raw", key)
     : key;
 };
