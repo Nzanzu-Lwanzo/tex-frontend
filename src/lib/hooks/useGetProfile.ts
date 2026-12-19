@@ -39,7 +39,7 @@ const useGetProfile = (profileID: string, onPubKeyMissing?: () => void) => {
       await db.chats.update(profile.chatID, { profiles: updatedProfiles });
 
       queryClient.setQueryData<IChat>(
-        [QUERY_KEYS.CHAT_WITH, profile.chatID],
+        [QUERY_KEYS.CHAT, profile.chatID],
         (chat) => (chat ? { ...chat, profiles: updatedProfiles } : chat),
       );
 

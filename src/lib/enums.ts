@@ -5,7 +5,7 @@ export enum APP_ENUM {
 export enum QUERY_KEYS {
   USERS = "all-users",
   CHATS = "chats",
-  CHAT_WITH = "chat-with",
+  CHAT = "chat",
   CHAT_MESSAGES = "chat-messages",
   PEER_PUB_KEY = "peer-pub-key",
 }

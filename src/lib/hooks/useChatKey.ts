@@ -51,7 +51,7 @@ const useChatKey = (chatID: string) => {
       });
 
       queryClient.setQueryData<IChat>(
-        [QUERY_KEYS.CHAT_WITH, data.id],
+        [QUERY_KEYS.CHAT, data.id],
         (cachedChat) => (cachedChat ? { ...cachedChat, ...data } : cachedChat),
       );
 

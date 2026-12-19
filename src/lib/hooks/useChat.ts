@@ -19,7 +19,7 @@ const useChat = (chatID: string) => {
 
   // Queries : get chat / get messages
   const { data } = useQuery({
-    queryKey: [QUERY_KEYS.CHAT_WITH, chatID],
+    queryKey: [QUERY_KEYS.CHAT, chatID],
     queryFn: async (): Promise<IChat | undefined> => {
       // Get the chat
       const response = await fetchWithCreds(

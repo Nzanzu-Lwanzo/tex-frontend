@@ -69,12 +69,12 @@ export const updateUserPresence = (
   };
 
   for (const chatID of profilesByChat.keys()) {
-    queryClient.setQueryData<IChat>([QUERY_KEYS.CHAT_WITH, chatID], (chat) =>
+    queryClient.setQueryData<IChat>([QUERY_KEYS.CHAT, chatID], (chat) =>
       chat ? updateChat(chat) : chat,
     );
   }
 
-  // ChatRow reads [CHATS], not the per-conversation [CHAT_WITH] cache.
+  // ChatRow reads [CHATS], not the per-conversation [CHAT] cache.
   queryClient.setQueryData<IChat[]>([QUERY_KEYS.CHATS], (chats) => {
     if (!chats) return chats;
     let changed = false;
