@@ -1,11 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
-import { APP_ENUM, MUTATION_KEYS } from "../enums";
-import useAppContext from "../contexts/socket/use";
+import { MUTATION_KEYS } from "../enums";
+import useAppContext from "../contexts/app/use";
 import { fetchWithCreds } from "../fetcher";
 import { VITE_SERVER_URI } from "../constants";
-import { deleteFromDevice } from "../storage";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "react-fox-toast";
+import db from "../db";
 
 const useUnregisterDevice = () => {
   const appCtx = useAppContext();
@@ -22,11 +22,10 @@ const useUnregisterDevice = () => {
       if (!response.ok) throw new Error("ERROR_UNREGISTERING_DEVICE");
       return { ok: true };
     },
-    onSuccess: () => {
+    onSuccess: async () => {
       toast.success("Votre compte et vos messages ont été supprimés.");
       appCtx?.socket?.disconnect();
-      deleteFromDevice(APP_ENUM.DEVICE_IDENTIFIERS);
-      appCtx?.setDevice(undefined);
+      await db.device.delete("me");
       navigate({ to: "/id" });
     },
   });

@@ -1,52 +1,39 @@
 import { SendDiagonal } from "iconoir-react";
 import { useState } from "react";
 import type { IMessageReceived, IMessageToSend } from "#/lib/@types";
-import useAppContext from "#/lib/contexts/socket/use";
+import useAppContext from "#/lib/contexts/app/use";
 import useChatContext from "#/lib/contexts/chat/use";
 import { useQueryClient } from "@tanstack/react-query";
 import { QUERY_KEYS } from "#/lib/enums";
 import { v4 } from "uuid";
+import useChatProfiles from "#/lib/hooks/useChatProfiles";
+import useDevice from "#/lib/hooks/useDevice";
+import useChatKey from "#/lib/hooks/useChatKey";
+import { useParams } from "@tanstack/react-router";
+import { aesEncrypt } from "#/lib/crypto/aes-gcm";
 
 export function MessageComposer() {
+  const { chatID } = useParams({ from: "/chat/$chatID" });
   const appCtx = useAppContext();
   const chatCtx = useChatContext();
+  const { getOrCreate } = useChatKey(chatID);
 
-  const user = appCtx?.device;
-  const chatWith = chatCtx?.chatWith;
+  const { exists, device: user } = useDevice();
   const socket = appCtx?.socket;
   const isSocketConnected = socket?.connected ?? false;
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
 
-  const sendMessage = () => {
-    if (
-      !text.trim() ||
-      !user ||
-      !chatWith ||
-      !chatCtx.chatID ||
-      !socket?.connected
-    ) {
-      return;
-    }
-    const msgID = v4();
+  const { getProfiles } = useChatProfiles();
 
-    // Optimistic update
-    queryClient.setQueryData<IMessageReceived[]>(
-      [QUERY_KEYS.CHAT_MESSAGES, chatCtx?.chatID],
-      (messages) => {
-        const optMsg: IMessageReceived = {
-          id: msgID, // Send this same id to the server
-          text,
-          sendeeID: chatWith.id,
-          senderID: user.id,
-          createdAt: new Date().toString(),
-        };
-
-        if (!messages) return [optMsg];
-
-        return [...messages, optMsg];
-      },
-    );
+  const sendMessage = async () => {
+    if (!exists || !socket || !socket?.connected || !user) return;
+    if (!text) return;
+    if (text.trim().length === 0) return;
+    if (!chatCtx?.currentChat) return;
+    const chat = chatCtx.currentChat;
+    const { peer, me } = getProfiles(chat.profiles);
+    if (!peer || !me) return;
 
     /**
      * WHY IS THE MESSAGE ID GENERATED CLIENT SIDE ?
@@ -57,14 +44,44 @@ export function MessageComposer() {
      * Since we're doing an optimistic update, there's no way to target specific messages
      * but to give them ids that are guaranteed to remain the same.
      */
+    const msgID = v4();
+
+    // Optimistic update
+    queryClient.setQueryData<IMessageReceived[]>(
+      [QUERY_KEYS.CHAT_MESSAGES, chatCtx?.chatID],
+      (messages) => {
+        const optMsg: IMessageReceived = {
+          id: msgID, // Send this same id to the server
+          text,
+          sender: {
+            user: {
+              id: user.id,
+              name: user.name,
+              isConnected: true,
+              lastConnected: new Date().toString(),
+              // biome-ignore lint/style/noNonNullAssertion: <>
+              socketId: socket.id!,
+            },
+            pubKey: {},
+          },
+          createdAt: new Date(),
+        };
+
+        if (!messages) return [optMsg];
+
+        return [...messages, optMsg];
+      },
+    );
+
+    // ENCRYPT MESSAGE TEXT ===================
+    const chatKey = await getOrCreate();
+
     const toSend: IMessageToSend = {
       id: msgID,
-      text,
-      sendee: {
-        id: chatWith.id,
-        name: chatWith.name,
-        socketId: chatWith.socketId,
-      },
+      text: await aesEncrypt(text, chatKey),
+      chatID: chat.id,
+      socketID: peer?.user.socketId,
+      profileID: me.id,
     };
 
     socket.emit("message", toSend);

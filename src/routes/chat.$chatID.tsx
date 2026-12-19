@@ -6,8 +6,9 @@ import ChatContextProvider from "#/lib/contexts/chat/provider";
 
 export const Route = createFileRoute("/chat/$chatID")({
   component: ChatPage,
-  beforeLoad: () => {
-    if (!getDeviceIdentity()) {
+  beforeLoad: async () => {
+    const device = await getDeviceIdentity();
+    if (!device?.id) {
       throw redirect({ to: "/" });
     }
   },

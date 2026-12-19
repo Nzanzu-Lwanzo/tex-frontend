@@ -1,30 +1,39 @@
 import { UserRow } from "./user-row";
-import type { IConnectedUser } from "#/lib/@types";
+import useAppContext from "#/lib/contexts/app/use";
 
 type UserListProps = {
-  users: IConnectedUser[];
-  onStartChat: (user: IConnectedUser) => void;
-  emptyMessage?: string;
+  query: string;
 };
 
-export function UserList({
-  users,
-  onStartChat,
-  emptyMessage = "Nous attendons que quelqu'un se connecte pour vous le présenter.",
-}: UserListProps) {
-  if (users.length === 0) {
-    return (
-      <p className="py-8 text-center text-[13px] text-[#828b85]">
-        {emptyMessage}
-      </p>
-    );
-  }
+export function UserList({ query }: UserListProps) {
+  const ctx = useAppContext();
+  const users = ctx?.users ?? [];
+
+  const filteredUsers = users.filter((user) =>
+    user.name.toLowerCase().includes(query.trim().toLowerCase()),
+  );
 
   return (
-    <ul className="m-0 list-none p-0">
-      {users.map((user) => (
-        <UserRow key={user.id} user={user} onStartChat={onStartChat} />
-      ))}
-    </ul>
+    <section className="mt-[37px]" aria-labelledby="users-heading">
+      <div className="flex items-center justify-between border-b border-[#e2e7e2] pb-3">
+        <h2
+          id="users-heading"
+          className="m-0 text-xs font-semibold text-[#46534b]"
+        >
+          Utilisateurs ({filteredUsers.length})
+        </h2>
+      </div>
+      <ul className="m-0 list-none p-0">
+        {users.length === 0 ? (
+          <p className="py-8 text-center text-[13px] text-[#828b85]">
+            {query.trim()
+              ? "Aucun utilisateur ne correspond à votre recherche."
+              : "Aucun utilisateur à proposer pour le moment."}
+          </p>
+        ) : (
+          users.map((user) => <UserRow key={user.id} user={user} />)
+        )}
+      </ul>
+    </section>
   );
 }

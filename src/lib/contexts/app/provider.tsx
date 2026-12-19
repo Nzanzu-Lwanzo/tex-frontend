@@ -5,19 +5,21 @@ import type { IConnectedUser } from "#/lib/@types";
 import { useQuery } from "@tanstack/react-query";
 import { QUERY_KEYS } from "#/lib/enums";
 import useSocket from "#/lib/hooks/useSocket";
+import useDevice from "#/lib/hooks/useDevice";
 
 export default function AppContextProvider({
   children,
 }: {
   children: ReactNode;
 }) {
-  const { isConnected, setDevice, socketClient, device } = useSocket();
+  const { isConnected, socketClient } = useSocket();
+  const { device, exists } = useDevice();
 
   // Fetch connected users
   const { data } = useQuery({
     queryKey: [QUERY_KEYS.USERS],
     queryFn: async () => {
-      if (!device) return null;
+      if (!device || !exists) return null;
 
       const response = await fetch(`${VITE_SERVER_URI}/api/users`, {
         headers: {
@@ -29,7 +31,7 @@ export default function AppContextProvider({
 
       return (await response.json()) as IConnectedUser[];
     },
-    enabled: isConnected,
+    enabled: exists && isConnected,
   });
 
   return (
@@ -38,7 +40,6 @@ export default function AppContextProvider({
         socket: socketClient,
         device,
         isConnected,
-        setDevice,
         users: data || [],
       }}
     >

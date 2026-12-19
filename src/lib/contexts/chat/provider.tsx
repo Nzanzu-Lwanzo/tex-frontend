@@ -1,11 +1,11 @@
 import { useEffect, type ReactNode } from "react";
 import { ChatContext } from "./context";
-import type { IConnectedUser, IMessageReceived } from "#/lib/@types";
-import { useQueries, useQueryClient } from "@tanstack/react-query";
+import type { IMessageReceived, ISocketsEventUser } from "#/lib/@types";
+import { useQueryClient } from "@tanstack/react-query";
 import { QUERY_KEYS } from "#/lib/enums";
-import { VITE_SERVER_URI } from "#/lib/constants";
-import useAppContext from "../socket/use";
-import { fetchWithCreds } from "#/lib/fetcher";
+import useAppContext from "../app/use";
+import useChat from "#/lib/hooks/useChat";
+import useChatMessages from "#/lib/hooks/useChatMessages";
 
 export default function ChatContextProvider({
   children,
@@ -16,32 +16,8 @@ export default function ChatContextProvider({
 }) {
   const ctx = useAppContext();
   const queryClient = useQueryClient();
-
-  const [{ data: chatWith }, { data: messages }] = useQueries({
-    queries: [
-      {
-        queryKey: [QUERY_KEYS.CHAT_WITH, chatID],
-        queryFn: async () => {
-          const response = await fetchWithCreds(
-            `${VITE_SERVER_URI}/api/device/${chatID}`,
-          );
-          if (!response.ok) throw new Error("CHAT_USER_FETCH_FAILED");
-          return (await response.json()) as IConnectedUser;
-        },
-        placeholderData: ctx?.users.find((user) => user.id === chatID),
-      },
-      {
-        queryKey: [QUERY_KEYS.CHAT_MESSAGES, chatID],
-        queryFn: async () => {
-          const response = await fetchWithCreds(
-            `${VITE_SERVER_URI}/api/chat/${chatID}/messages`,
-          );
-          if (!response.ok) throw new Error("CHAT_MESSAGES_FETCH_FAILED");
-          return (await response.json()) as IMessageReceived[];
-        },
-      },
-    ],
-  });
+  const { data: chat } = useChat(chatID);
+  const { data: messages } = useChatMessages(chatID);
 
   useEffect(() => {
     const socket = ctx?.socket;
@@ -51,40 +27,24 @@ export default function ChatContextProvider({
         [QUERY_KEYS.CHAT_MESSAGES, chatID],
         (messages) => {
           if (!messages) return [message];
+          const existingIndex = messages.findIndex(
+            (cachedMessage) => cachedMessage.id === message.id,
+          );
+          // The server echo replaces the optimistic message with the same ID.
+          if (existingIndex !== -1)
+            return messages.toSpliced(existingIndex, 1, message);
           return [...messages, message];
         },
       );
     };
 
-    const onUserLeft = ({ deviceID }: { deviceID: string }) => {
-      // Remove from users list
-      queryClient.setQueryData<IConnectedUser[]>(
-        [QUERY_KEYS.USERS],
-        (users) => {
-          if (!users) return users;
-          return users.filter((user) => user.id !== deviceID);
-        },
+    const onUserLeft = ({ profiles }: ISocketsEventUser) => {
+      const peerIDs = new Set(profiles.map((profile) => profile.userID));
+      queryClient.setQueryData<IMessageReceived[]>(
+        [QUERY_KEYS.CHAT_MESSAGES, chatID],
+        (messages) =>
+          messages?.filter((message) => !peerIDs.has(message.sender.user.id)),
       );
-
-      if (chatID) {
-        // Mark user as disconnected
-        queryClient.setQueryData<IConnectedUser>(
-          [QUERY_KEYS.CHAT_WITH, chatID],
-          (chatWith) => {
-            if (!chatWith) return chatWith;
-            return { ...chatWith, isConnected: false };
-          },
-        );
-
-        // Delete all the messages sent by that user
-        queryClient.setQueryData<IMessageReceived[]>(
-          [QUERY_KEYS.CHAT_MESSAGES, chatID],
-          (messages) => {
-            if (!messages) return messages;
-            return messages.filter((message) => message.senderID !== chatID);
-          },
-        );
-      }
     };
 
     socket?.on("message", receiveMessage);
@@ -98,7 +58,7 @@ export default function ChatContextProvider({
 
   return (
     <ChatContext.Provider
-      value={{ chatWith, chatID, messages: messages || [] }}
+      value={{ currentChat: chat, chatID, messages: messages || [] }}
     >
       {children}
     </ChatContext.Provider>

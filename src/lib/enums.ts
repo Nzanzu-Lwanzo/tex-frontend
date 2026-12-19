@@ -1,14 +1,15 @@
-export enum APP_ENUM {
-  DEVICE_IDENTIFIERS = "texdevice",
-}
-
 export enum QUERY_KEYS {
   USERS = "all-users",
-  CHAT_WITH = "chat-with",
+  CHATS = "chats",
+  CHAT = "chat",
   CHAT_MESSAGES = "chat-messages",
+  PEER_PUB_KEY = "peer-pub-key",
 }
 
 export enum MUTATION_KEYS {
   REGISTER_DEVICE = "register-device",
   UNREGISTER_DEVICE = "unregister-device",
+  CREATE_CHAT = "create-chat",
+  JOIN_CHAT = "join-chat",
+  SAVE_CHAT_KEY = "save-chat-key",
 }

@@ -2,13 +2,14 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { AppHeader } from "#/components/app-header";
 import { QuitAccountDialog } from "#/components/quit-account-dialog";
-import useAppContext from "#/lib/contexts/socket/use";
+import useAppContext from "#/lib/contexts/app/use";
 import { getDeviceIdentity, getInitials } from "#/lib/helpers";
 
 export const Route = createFileRoute("/settings")({
   component: SettingsPage,
-  beforeLoad() {
-    if (!getDeviceIdentity()) {
+  beforeLoad: async () => {
+    const device = await getDeviceIdentity();
+    if (!device?.id) {
       throw redirect({ to: "/id" });
     }
   },
