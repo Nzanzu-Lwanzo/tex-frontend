@@ -1,7 +1,3 @@
-export enum APP_ENUM {
-  NO_CHAT_DEFAULT_SEGMENT = "no-chat",
-}
-
 export enum QUERY_KEYS {
   USERS = "all-users",
   CHATS = "chats",
