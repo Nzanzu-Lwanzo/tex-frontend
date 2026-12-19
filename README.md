@@ -88,21 +88,61 @@ Vite exposes `VITE_*` variables at build time. The value is therefore embedded
 into the frontend bundle and cannot be changed at container runtime after the
 Docker image has been built.
 
-## Local development
+## How to run
 
-Install dependencies and start the development server:
+### Local development
 
-```bash
-npm ci
-npm run dev
-```
+1. Start the Tex backend and make sure it is reachable.
+2. Create the frontend environment file:
 
-The application is available at <http://localhost:5173>. The Vite configuration
+   ```bash
+   cp .env.example .env
+   ```
+
+3. Set the backend origin in `.env`, without a trailing slash:
+
+   ```dotenv
+   VITE_SERVER_URI=http://localhost:3000
+   ```
+
+4. Install dependencies and start the HTTPS development server:
+
+   ```bash
+   npm ci
+   npm run dev
+   ```
+
+The application is available at <https://localhost:5173>. The Vite configuration
 allows the development server to listen on all local interfaces.
 
 When starting for the first time, open `/id` and enter a display name. A UUID
 is generated for the device and stored in browser storage. Return visits use
 that identity automatically.
+
+### Production build
+
+Provide the backend origin when building the bundle:
+
+```bash
+VITE_SERVER_URI=https://api.example.com npm run build
+npm run preview
+```
+
+The production bundle is written to `dist/`.
+
+### Docker
+
+Build the image with the backend origin as a build argument:
+
+```bash
+docker build --build-arg SERVER_URI=https://api.example.com -t tex-frontend .
+docker run --rm -p 5173:5173 tex-frontend
+```
+
+The container serves the generated static files from port `5173`. Because
+`VITE_SERVER_URI` is compiled into the application during `docker build`, set
+the build argument rather than passing the backend origin only when starting
+the container.
 
 ## Available scripts
 
@@ -129,19 +169,37 @@ Run `npm run check` before submitting changes.
 The `/` and `/chat/$chatID` routes redirect to `/id` or `/` when no valid
 device identity is present.
 
-## Backend API
+## Backend endpoints
 
-The frontend expects the following backend surfaces:
+The frontend sends requests to `VITE_SERVER_URI`. REST calls that use
+`fetchWithCreds` include the current device ID in the `X-Device-ID` header.
 
-| Surface | Example |
-| --- | --- |
-| REST user list | `GET /api/users` |
-| REST device details | `GET /api/device/:chatID` |
-| REST message history | `GET /api/chat/:chatID/messages` |
-| Socket.IO connection | `VITE_SERVER_URI` |
+| Method | Endpoint | Purpose | Request data |
+| --- | --- | --- | --- |
+| `POST` | `/api/register` | Register or restore a local device identity | JSON: `{ id, name }` |
+| `DELETE` | `/api/unregister` | Remove the device and its data | `X-Device-ID` header |
+| `GET` | `/api/users` | List available users and their presence | `X-Device-ID` header |
+| `GET` | `/chat` | List chats for the current device | `X-Device-ID` header |
+| `POST` | `/chat` | Create a chat | JSON: `{ ids, pubKey }` |
+| `GET` | `/chat/:chatID` | Get a chat and its profiles | `X-Device-ID` header |
+| `PATCH` | `/chat/:chatID/profile/:profileID/join` | Add a chat profile's public RSA key | JSON: `{ pubKey }`; `X-Device-ID` header |
+| `PATCH` | `/chat/:chatID/key` | Save the peer-wrapped AES chat key | JSON: `{ key, profileID }`; `X-Device-ID` header |
+| `GET` | `/chat/messages/:chatID` | Get message history for a chat | `X-Device-ID` header |
+| `GET` | `/profile/:profileID` | Get a chat profile and public RSA key | `X-Device-ID` header |
 
-REST requests may include `X-Device-ID` or credentials. Socket.IO requests
-authenticate the current device by sending `auth: { id, name }`.
+Socket.IO connects to the `VITE_SERVER_URI` origin and authenticates with
+`auth: { id, name }`.
+
+| Socket.IO | Event | Direction | Purpose |
+| --- | --- | --- | --- |
+| Connection | `connect` | Received | Mark the frontend as connected |
+| Connection | `disconnect` | Received | Mark the frontend as disconnected |
+| Connection | `connect_error` | Received | Report a connection failure |
+| Presence | `useronline` | Received | Mark a user as online |
+| Presence | `useroffline` | Received | Mark a user as offline |
+| Presence | `userleft` | Received | Remove a user/profile left in a chat |
+| Message | `message` | Sent | Send an encrypted chat message |
+| Message | `message` | Received | Add or replace a chat message |
 
 ## Real-time behavior
 
@@ -163,41 +221,6 @@ The all-users query is enabled when the socket connection context reports
 `isConnected`, not by reading `socket.connected` during React render. Socket.IO
 connection changes do not independently trigger React renders. Handlers and
 the socket connection are cleaned up when the device or page changes.
-
-## Production build
-
-Build the frontend locally:
-
-```bash
-npm run build
-npm run preview
-```
-
-The production bundle is written to `dist/`. Vite requires
-`VITE_SERVER_URI` before the build starts:
-
-```bash
-VITE_SERVER_URI=https://api.example.com npm run build
-```
-
-## Docker
-
-Build the image with the backend origin as a build argument:
-
-```bash
-docker build --build-arg SERVER_URI=https://api.example.com -t tex-frontend .
-```
-
-Run the image:
-
-```bash
-docker run --rm -p 5173:5173 tex-frontend
-```
-
-The container serves the generated static files from port `5173` using `serve`.
-Because `VITE_SERVER_URI` is compiled into the application during
-`docker build`, it must be supplied to the build rather than passed only when
-the container starts.
 
 ## CI/CD deployment
 
