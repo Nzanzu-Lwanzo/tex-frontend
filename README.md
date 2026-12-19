@@ -12,6 +12,7 @@ and live Socket.IO updates.
 - User search and filtering
 - REST-backed chat history and user details
 - Live incoming messages over Socket.IO
+- End-to-end application encryption for message bodies
 - Responsive layout with a mobile chat view
 
 ## Technology
@@ -25,6 +26,37 @@ and live Socket.IO updates.
 - Tailwind CSS 4
 - Biome
 - Docker
+
+## Encryption model
+
+Tex uses a hybrid encryption scheme:
+
+1. Each chat has a random 256-bit AES-GCM key.
+2. The application generates a 4096-bit RSA-OAEP key pair for each local device profile.
+3. The public JWK is sent to the backend and attached to the chat profile.
+4. The private JWK stays in IndexedDB on the device that created it.
+5. The chat creator wraps the AES key with the peer's RSA public key.
+6. Message text is encrypted with AES-GCM before it is sent over Socket.IO.
+7. The recipient unwraps the AES key with its RSA private key and caches the raw AES key locally.
+
+The backend therefore receives:
+
+- The public RSA key for each profile.
+- A peer-specific copy of the chat key, RSA-OAEP-wrapped and Base64-encoded.
+- AES-GCM ciphertext, plus the IV and ciphertext, encoded together as a JSON string.
+
+The backend never receives the raw AES key or the RSA private JWK from this frontend.
+The actual AES key and private JWK are stored in the local IndexedDB database `texdb`.
+
+This is application-level encryption in transit and at rest in the backend message
+payload. It is not a complete audited signal protocol: there is no forward secrecy,
+key rotation, or signed public-key identity verification yet. IndexedDB is not
+protected by an additional application password or envelope encryption, so browser
+profile access and device security remain important.
+
+The Web Crypto API is used in `src/lib/crypto/`. A secure context (HTTPS or
+`localhost`) is required. The local Vite server enables HTTPS using certificates
+from `certs/key.pem` and `certs/cert.pem`. Use the `chmod u+x cert.sh && ./cert.sh <your-host>` to generate certification keys.
 
 ## Prerequisites
 
