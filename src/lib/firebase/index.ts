@@ -1,5 +1,5 @@
-import { initializeApp } from "firebase/app";
-import { getMessaging } from "firebase/messaging";
+import { initializeApp, type FirebaseApp } from "firebase/app";
+import { getMessaging, isSupported, type Messaging } from "@firebase/messaging";
 
 const firebaseConfig = {
   apiKey: process.env.VITE_FIREBASE_API_KEY,
@@ -11,6 +11,24 @@ const firebaseConfig = {
   measurementId: process.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-export const messaging = getMessaging(app);
+export default async (): Promise<{
+  app: FirebaseApp | null;
+  messaging: Messaging | null;
+}> => {
+  const app: FirebaseApp | null = null;
+  let messaging: Messaging | null = null;
+
+  try {
+    if (await isSupported()) {
+      const initializedApp = initializeApp(firebaseConfig);
+      messaging = getMessaging(initializedApp);
+      return { app: initializedApp, messaging };
+    } else {
+      console.warn("Firebase is not supported in this browser.");
+      return { app: null, messaging: null };
+    }
+  } catch (err) {
+    console.error("Error initializing Firebase: ", err);
+    return { app, messaging };
+  }
+};
