@@ -1,10 +1,5 @@
-import {
-  onRegistered,
-  register,
-  unregister,
-  type Messaging,
-} from "@firebase/messaging";
-import { useEffect, useState } from "react";
+import { onRegistered, register, type Messaging } from "@firebase/messaging";
+import { useCallback, useEffect, useRef, useState } from "react";
 import firebase from "../firebase";
 import { useMutation } from "@tanstack/react-query";
 import { MUTATION_KEYS } from "../enums";
@@ -16,9 +11,12 @@ import db from "../db";
 
 const useNotification = () => {
   const [messaging, setMessaging] = useState<Messaging | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const registeredMessaging = useRef<Messaging | null>(null);
   const { device, exists } = useDevice();
 
-  const { mutateAsync, isPending } = useMutation({
+  // Save subscription
+  const { mutateAsync: saveSub, isPending: isSubing } = useMutation({
     mutationKey: [MUTATION_KEYS.SUBSCRIBE_TO_NOTIFICATIONS],
     mutationFn: async ({ id }: { id: string }) => {
       const response = await fetchWithCreds(`${VITE_SERVER_URI}/notification`, {
@@ -41,46 +39,103 @@ const useNotification = () => {
     },
   });
 
+  // Get Firebase messaging instance
   useEffect(() => {
     if (!exists) return;
     if (device?.settings?.notifications === "granted") return;
 
     firebase()
-      .then(({ messaging }) => setMessaging(messaging))
+      .then(({ messaging: firebaseMessaging }) =>
+        setMessaging(firebaseMessaging),
+      )
       .catch((error) => {
         toast.error("Cet appareil ne peut pas recevoir de notification.");
-        console.log(error);
+        console.error(error);
       });
+  }, [exists, device]);
 
-    if (!messaging) return;
+  // Function to handle for registration
+  const listenForRegistration = useCallback(
+    (activeMessaging: Messaging) => {
+      if (registeredMessaging.current === activeMessaging) return;
+      registeredMessaging.current = activeMessaging;
 
-    onRegistered(messaging, async (id) => await mutateAsync({ id }));
-
-    Notification.requestPermission()
-      .then(async (state) => {
-        if (state === "granted") {
-          return register(messaging, {
-            vapidKey: import.meta.env.VITE_FIREBASE_VAPID_PUBLIC_KEY,
-          }).then(
-            async () =>
-              await db.device.update("me", { "settings.notifications": state }),
-          );
+      // Fires after user has registered for messaging
+      onRegistered(activeMessaging, async (id) => {
+        try {
+          await saveSub({ id });
+        } catch (error) {
+          toast.error("Échec d'abonnement aux notifications.");
+          console.error(error);
         }
-      })
-      .catch((error) => {
-        toast.error("Cet appareil ne peut pas recevoir de notification.");
-        console.log(error);
       });
-  }, [messaging, mutateAsync, device, exists]);
+    },
+    [saveSub],
+  );
+
+  useEffect(() => {
+    if (messaging) listenForRegistration(messaging);
+  }, [listenForRegistration, messaging]);
+
+  // Subcribe to messaging utility
+  const subscribe = useCallback(async () => {
+    if (!exists) {
+      toast.error("Impossible d'activer les notifications sur cet appareil.");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      if (typeof Notification === "undefined") {
+        toast.error("Les notifications ne sont pas prises en charge.");
+        return;
+      }
+
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        await db.device.update("me", {
+          "settings.notifications": permission,
+        });
+        toast.error("L'autorisation des notifications a été refusée.");
+        return;
+      }
+
+      let activeMessaging = messaging;
+      if (!activeMessaging) {
+        const initialized = await firebase();
+        activeMessaging = initialized.messaging;
+        setMessaging(activeMessaging);
+      }
+
+      if (!activeMessaging) {
+        throw new Error("FIREBASE_MESSAGING_UNAVAILABLE");
+      }
+
+      listenForRegistration(activeMessaging);
+      await register(activeMessaging, {
+        vapidKey: import.meta.env.VITE_FIREBASE_VAPID_PUBLIC_KEY,
+      });
+      await db.device.update("me", {
+        "settings.notifications": permission,
+      });
+    } catch (error) {
+      toast.error("Impossible d'activer les notifications.");
+      console.error(error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [exists, listenForRegistration, messaging]);
+
+  const unsubscribe = useCallback(async () => {
+    toast.info("Fonctionnalité bientôt disponible.");
+  }, []);
 
   return {
-    isSubing: isPending,
+    isLoading: isLoading || isSubing,
+    isSubscribed: device?.settings?.notifications === "granted",
     messaging,
-    unsubscribe: () => {
-      if (!messaging) return;
-      unregister(messaging);
-      // TODO: Update settings store in the indexedDB
-    },
+    subscribe,
+    unsubscribe,
   };
 };
 

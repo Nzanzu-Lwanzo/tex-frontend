@@ -9,7 +9,8 @@ export default function NotificationContextProvider({
 }: {
   children: ReactNode;
 }) {
-  const { isSubing, unsubscribe, messaging } = useNotification();
+  const { isLoading, isSubscribed, subscribe, unsubscribe, messaging } =
+    useNotification();
 
   useEffect(() => {
     if (!messaging) return;
@@ -19,7 +20,9 @@ export default function NotificationContextProvider({
   }, [messaging]);
 
   return (
-    <NotificationContext.Provider value={{ isSubing, unsubscribe }}>
+    <NotificationContext.Provider
+      value={{ isLoading, isSubscribed, subscribe, unsubscribe }}
+    >
       {children}
     </NotificationContext.Provider>
   );
