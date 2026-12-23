@@ -5,11 +5,13 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 import AppContextProvider from "#/lib/contexts/app/provider";
 import { QueryClientProvider } from "@tanstack/react-query";
 import ToastWrapper from "#/components/toast-wrapper";
+import GlobalError from "#/components/global-error";
 import "../styles.css";
 import client from "#/lib/query";
 
 export const Route = createRootRoute({
   component: RootComponent,
+  errorComponent: GlobalError,
 });
 
 function RootComponent() {
