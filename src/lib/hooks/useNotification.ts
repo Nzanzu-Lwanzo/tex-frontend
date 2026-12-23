@@ -11,9 +11,12 @@ import { MUTATION_KEYS } from "../enums";
 import { fetchWithCreds } from "../fetcher";
 import { VITE_SERVER_URI } from "../constants";
 import { toast } from "react-fox-toast";
+import useDevice from "./useDevice";
+import db from "../db";
 
 const useNotification = () => {
   const [messaging, setMessaging] = useState<Messaging | null>(null);
+  const { device, exists } = useDevice();
 
   const { mutateAsync, isPending } = useMutation({
     mutationKey: [MUTATION_KEYS.SUBSCRIBE_TO_NOTIFICATIONS],
@@ -39,6 +42,9 @@ const useNotification = () => {
   });
 
   useEffect(() => {
+    if (!exists) return;
+    if (device?.settings?.notifications === "granted") return;
+
     firebase()
       .then(({ messaging }) => setMessaging(messaging))
       .catch((error) => {
@@ -51,18 +57,21 @@ const useNotification = () => {
     onRegistered(messaging, async (id) => await mutateAsync({ id }));
 
     Notification.requestPermission()
-      .then((state) => {
+      .then(async (state) => {
         if (state === "granted") {
-          register(messaging, {
+          return register(messaging, {
             vapidKey: import.meta.env.VITE_FIREBASE_VAPID_PUBLIC_KEY,
-          });
+          }).then(
+            async () =>
+              await db.device.update("me", { "settings.notifications": state }),
+          );
         }
       })
       .catch((error) => {
         toast.error("Cet appareil ne peut pas recevoir de notification.");
         console.log(error);
       });
-  }, [messaging, mutateAsync]);
+  }, [messaging, mutateAsync, device, exists]);
 
   return {
     isSubing: isPending,
