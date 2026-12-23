@@ -12,4 +12,5 @@ export enum MUTATION_KEYS {
   CREATE_CHAT = "create-chat",
   JOIN_CHAT = "join-chat",
   SAVE_CHAT_KEY = "save-chat-key",
+  SUBSCRIBE_TO_NOTIFICATIONS = "subscribe-to-notifications",
 }
