@@ -6,6 +6,4 @@ export interface AppContextType {
   device: IDeviceIdentifiers | undefined;
   isConnected: boolean;
   users: IConnectedUser[];
-  isNotificationSubscribing: boolean;
-  unsubscribe: () => void;
 }

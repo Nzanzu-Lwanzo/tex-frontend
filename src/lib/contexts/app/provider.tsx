@@ -6,7 +6,6 @@ import { useQuery } from "@tanstack/react-query";
 import { QUERY_KEYS } from "#/lib/enums";
 import useSocket from "#/lib/hooks/useSocket";
 import useDevice from "#/lib/hooks/useDevice";
-import useNotification from "#/lib/hooks/useNotification";
 
 export default function AppContextProvider({
   children,
@@ -15,7 +14,6 @@ export default function AppContextProvider({
 }) {
   const { isConnected, socketClient } = useSocket();
   const { device, exists } = useDevice();
-  const { isNotificationSubscribing, unsubscribe } = useNotification();
 
   // Fetch connected users
   const { data } = useQuery({
@@ -43,8 +41,6 @@ export default function AppContextProvider({
         device,
         isConnected,
         users: data || [],
-        isNotificationSubscribing,
-        unsubscribe,
       }}
     >
       {children}

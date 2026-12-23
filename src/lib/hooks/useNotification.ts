@@ -65,7 +65,7 @@ const useNotification = () => {
   }, [messaging, mutateAsync]);
 
   return {
-    isNotificationSubscribing: isPending,
+    isSubing: isPending,
     unsubscribe: () => {
       if (!messaging) return;
       unregister(messaging);
