@@ -24,7 +24,18 @@ jobs:
 
             - name: Build Docker image
               run: |
-                  docker build --build-arg SERVER_URI=${{ vars.SERVER_URI }} -t ${{ secrets.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }} .
+                  docker build
+                    --build-arg
+                    SERVER_URI=${{ vars.SERVER_URI }}
+                    FIREBASE_API_KEY=${{vars.FIREBASE_API_KEY}}
+                    FIREBASE_AUTH_DOMAIN=${{vars.FIREBASE_AUTH_DOMAIN}}
+                    FIREBASE_PROJECT_ID=${{vars.FIREBASE_PROJECT_ID}}
+                    FIREBASE_STORAGE_BUCKET=${{vars.FIREBASE_STORAGE_BUCKET}}
+                    FIREBASE_MSG_SENDER_ID=${{vars.FIREBASE_MSG_SENDER_ID}}
+                    FIREBASE_APP_ID=${{vars.FIREBASE_APP_ID}}
+                    FIREBASE_MEASUREMENT_ID=${{vars.FIREBASE_MEASUREMENT_ID}}
+                    FIREBASE_VAPID_PUBLIC_KEY=${{vars.FIREBASE_VAPID_PUBLIC_KEY}}
+                    -t ${{ secrets.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }} .
 
             - name: Push Docker image
               run: docker push ${{ secrets.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }}
