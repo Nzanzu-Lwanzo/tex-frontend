@@ -25,15 +25,15 @@ jobs:
             - name: Build Docker image
               run: |
                   docker build
-                    --build-arg SERVER_URI=${{ vars.SERVER_URI }}
-                    --build-arg FIREBASE_API_KEY=${{vars.FIREBASE_API_KEY}}
-                    --build-arg FIREBASE_AUTH_DOMAIN=${{vars.FIREBASE_AUTH_DOMAIN}}
-                    --build-arg FIREBASE_PROJECT_ID=${{vars.FIREBASE_PROJECT_ID}}
-                    --build-arg FIREBASE_STORAGE_BUCKET=${{vars.FIREBASE_STORAGE_BUCKET}}
-                    --build-arg FIREBASE_MSG_SENDER_ID=${{vars.FIREBASE_MSG_SENDER_ID}}
-                    --build-arg FIREBASE_APP_ID=${{vars.FIREBASE_APP_ID}}
-                    --build-arg FIREBASE_MEASUREMENT_ID=${{vars.FIREBASE_MEASUREMENT_ID}}
-                    --build-arg FIREBASE_VAPID_PUBLIC_KEY=${{vars.FIREBASE_VAPID_PUBLIC_KEY}}
+                    --build-arg SERVER_URI=${{ vars.SERVER_URI }} \
+                    --build-arg FIREBASE_API_KEY=${{vars.FIREBASE_API_KEY}} \
+                    --build-arg FIREBASE_AUTH_DOMAIN=${{vars.FIREBASE_AUTH_DOMAIN}} \
+                    --build-arg FIREBASE_PROJECT_ID=${{vars.FIREBASE_PROJECT_ID}} \
+                    --build-arg FIREBASE_STORAGE_BUCKET=${{vars.FIREBASE_STORAGE_BUCKET}} \
+                    --build-arg FIREBASE_MSG_SENDER_ID=${{vars.FIREBASE_MSG_SENDER_ID}} \
+                    --build-arg FIREBASE_APP_ID=${{vars.FIREBASE_APP_ID}} \
+                    --build-arg FIREBASE_MEASUREMENT_ID=${{vars.FIREBASE_MEASUREMENT_ID}} \
+                    --build-arg FIREBASE_VAPID_PUBLIC_KEY=${{vars.FIREBASE_VAPID_PUBLIC_KEY}} \
                     -t ${{ secrets.DOCKER_USERNAME }}/${{ env.IMAGE_NAME }} .
 
             - name: Push Docker image
