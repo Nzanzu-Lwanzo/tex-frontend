@@ -10,7 +10,7 @@ import { registerFirebaseMessagingServiceWorker } from "../firebase/worker";
 import { useMutation } from "@tanstack/react-query";
 import { MUTATION_KEYS } from "../enums";
 import { fetchWithCreds } from "../fetcher";
-import { VITE_SERVER_URI } from "../constants";
+import { VITE_FIREBASE_VAPID_PUBLIC_KEY, VITE_SERVER_URI } from "../constants";
 import { toast } from "react-fox-toast";
 import useDevice from "./useDevice";
 import db from "../db";
@@ -76,7 +76,7 @@ const useNotification = () => {
       const serviceWorkerRegistration =
         await registerFirebaseMessagingServiceWorker();
       await register(activeMessaging, {
-        vapidKey: import.meta.env.VITE_FIREBASE_VAPID_PUBLIC_KEY,
+        vapidKey: VITE_FIREBASE_VAPID_PUBLIC_KEY,
         serviceWorkerRegistration,
       });
     },
