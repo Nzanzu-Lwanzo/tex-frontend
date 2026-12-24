@@ -24,7 +24,7 @@ export const showForegroundNotification = async (message: MessagePayload) => {
     if (!key) throw new Error("CHAT_ENCRYPTION_KEY_UNAVAILABLE");
 
     const body = await aesDecrypt(encryptedBody, key);
-    toast.info(body, { duration: 20000 });
+    toast.info(`${senderName} : ${body}`, { duration: 20000 });
   } catch (error) {
     console.error("Unable to decrypt foreground notification.", error);
     toast.info("Nouveau message chiffré", { duration: 20000 });
