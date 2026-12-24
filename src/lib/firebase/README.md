@@ -110,11 +110,15 @@ base64-encoded `iv` and `ciphertext`, as produced by
 [`aesEncrypt`](../crypto/aes-gcm.ts). Include the chat ID in the data payload
 so the receiving device can find the correct local chat key.
 
-Example payload content (the backend's FID target is separate from these
-message fields):
+The backend sends each notification to the chat's FCM topic. The `chatID` is
+also included in `data`, so both the service worker and the foreground page can
+open that chat.
+
+Example payload:
 
 ```json
 {
+  "topic": "<chat id>",
   "notification": {
     "title": "Sender Name",
     "body": "{\"iv\":\"<base64 IV>\",\"ciphertext\":\"<base64 ciphertext>\"}"
@@ -130,8 +134,8 @@ message fields):
 FCM data values must be strings. The app reads the encrypted body from
 `notification.body`, or from `data.body` as a fallback. It prefers
 `notification.title` for the sender name and then uses `data.senderName`.
-`fcmOptions.link` takes precedence over `data.link`; absent either, clicking the
-notification opens `/`.
+`fcmOptions.link` takes precedence over `data.link`; if neither is supplied,
+the toast and notification click open `/chat/<chatID>`.
 
 ## 5. Decrypt and display in the foreground
 
@@ -185,7 +189,7 @@ opens a new one.
 - Request browser notification permission from a user gesture.
 - Register a root-scoped service worker and provide its Firebase config.
 - Attach `onRegistered` before calling FCM `register()`.
-- Send the resulting FID to the backend and target that FID for FCM delivery.
+- Send the resulting FID to the backend and target the chat topic for delivery.
 - Include sender name, encrypted body, and `chatID` in each message.
 - Handle `onMessage` in the page and `onBackgroundMessage` in the worker.
 - Decrypt only on the receiving device using that chat's locally stored key.

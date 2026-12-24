@@ -103,12 +103,13 @@ messaging.onBackgroundMessage(async (payload) => {
     "Nouveau message";
 
   const encryptedBody = payload.notification?.body ?? payload.data?.body;
-  const link = payload.fcmOptions?.link ?? payload.data?.link ?? "/";
+  const chatID = payload.data?.chatID;
+  const chatLink = chatID ? `/chat/${encodeURIComponent(chatID)}` : "/";
+  const link = payload.fcmOptions?.link ?? payload.data?.link ?? chatLink;
   let body = "";
 
   if (encryptedBody) {
     try {
-      const chatID = payload.data?.chatID;
       if (!chatID) throw new Error("NOTIFICATION_CHAT_ID_MISSING");
       body = await decryptNotificationBody(encryptedBody, chatID);
     } catch (error) {
@@ -119,7 +120,7 @@ messaging.onBackgroundMessage(async (payload) => {
 
   await self.registration.showNotification(title, {
     body,
-    data: { link },
+    data: { link, chatID },
     icon: payload.notification?.icon ?? "/favicon.ico",
   });
 });
@@ -128,15 +129,23 @@ messaging.onBackgroundMessage(async (payload) => {
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
-  const notificationUrl = new URL(
-    event.notification.data?.link ?? "/",
-    self.location.origin,
-  );
-  
-  const url =
-    notificationUrl.origin === self.location.origin
-      ? notificationUrl.href
-      : self.location.origin;
+  const chatID = event.notification.data?.chatID;
+  const fallbackLink = chatID
+    ? `/chat/${encodeURIComponent(chatID)}`
+    : "/";
+  let url = new URL(fallbackLink, self.location.origin).href;
+
+  try {
+    const notificationUrl = new URL(
+      event.notification.data?.link ?? fallbackLink,
+      self.location.origin,
+    );
+    if (notificationUrl.origin === self.location.origin) {
+      url = notificationUrl.href;
+    }
+  } catch (error) {
+    console.error("Invalid notification link.", error);
+  }
 
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(

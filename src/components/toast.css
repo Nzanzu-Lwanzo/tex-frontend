@@ -22,6 +22,22 @@
   white-space: nowrap;
 }
 
+.toast-chat-link {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toast-chat-link:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 .toast-message--success {
   --toast-accent: #21865a;
   --toast-background: #f0faf4;
