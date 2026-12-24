@@ -1,7 +1,7 @@
-import { initializeApp, type FirebaseApp } from "firebase/app";
-import { getMessaging, isSupported, type Messaging } from "@firebase/messaging";
+import { getApps, initializeApp, type FirebaseApp } from "firebase/app";
+import { getMessaging, isSupported, type Messaging } from "firebase/messaging";
 
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
@@ -15,20 +15,20 @@ export default async (): Promise<{
   app: FirebaseApp | null;
   messaging: Messaging | null;
 }> => {
-  const app: FirebaseApp | null = null;
-  let messaging: Messaging | null = null;
-
   try {
     if (await isSupported()) {
-      const initializedApp = initializeApp(firebaseConfig);
-      messaging = getMessaging(initializedApp);
-      return { app: initializedApp, messaging };
+      // Reuse the default app so concurrent initialization requests do not create duplicates.
+      const app =
+        getApps().find((registeredApp) => registeredApp.name === "[DEFAULT]") ??
+        initializeApp(firebaseConfig);
+
+      return { app, messaging: getMessaging(app) };
     } else {
       console.warn("Firebase is not supported in this browser.");
       return { app: null, messaging: null };
     }
   } catch (err) {
     console.error("Error initializing Firebase: ", err);
-    return { app, messaging };
+    return { app: null, messaging: null };
   }
 };

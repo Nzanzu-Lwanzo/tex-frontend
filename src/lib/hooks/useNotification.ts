@@ -1,6 +1,12 @@
-import { onRegistered, register, type Messaging } from "@firebase/messaging";
+import {
+  onRegistered,
+  register,
+  type Messaging,
+  type Unsubscribe,
+} from "firebase/messaging";
 import { useCallback, useEffect, useRef, useState } from "react";
 import firebase from "../firebase";
+import { registerFirebaseMessagingServiceWorker } from "../firebase/worker";
 import { useMutation } from "@tanstack/react-query";
 import { MUTATION_KEYS } from "../enums";
 import { fetchWithCreds } from "../fetcher";
@@ -13,7 +19,10 @@ const useNotification = () => {
   const [messaging, setMessaging] = useState<Messaging | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const registeredMessaging = useRef<Messaging | null>(null);
+  const registrationListener = useRef<Unsubscribe | null>(null);
+  const showRegistrationSuccess = useRef(false);
   const { device, exists } = useDevice();
+  const notificationsEnabled = device?.settings?.notifications === "granted";
 
   // Save subscription
   const { mutateAsync: saveSub, isPending: isSubing } = useMutation({
@@ -31,53 +40,94 @@ const useNotification = () => {
 
       return await response.json();
     },
-    onSuccess() {
-      toast.success("Vous recevrez désormais des notifications.");
-    },
-    onError() {
-      toast.error("Échec d'abonnement aux notifications.");
-    },
   });
 
-  // Get Firebase messaging instance
-  useEffect(() => {
-    if (!exists) return;
-    if (device?.settings?.notifications === "granted") return;
-
-    firebase()
-      .then(({ messaging: firebaseMessaging }) =>
-        setMessaging(firebaseMessaging),
-      )
-      .catch((error) => {
-        toast.error("Cet appareil ne peut pas recevoir de notification.");
-        console.error(error);
-      });
-  }, [exists, device]);
-
-  // Function to handle for registration
   const listenForRegistration = useCallback(
     (activeMessaging: Messaging) => {
       if (registeredMessaging.current === activeMessaging) return;
-      registeredMessaging.current = activeMessaging;
 
-      // Fires after user has registered for messaging
-      onRegistered(activeMessaging, async (id) => {
-        try {
-          await saveSub({ id });
-        } catch (error) {
-          toast.error("Échec d'abonnement aux notifications.");
-          console.error(error);
-        }
-      });
+      registrationListener.current?.();
+      registeredMessaging.current = activeMessaging;
+      registrationListener.current = onRegistered(
+        activeMessaging,
+        async (fid) => {
+          try {
+            await saveSub({ id: fid });
+            if (showRegistrationSuccess.current) {
+              showRegistrationSuccess.current = false;
+              toast.success("Vous recevrez désormais des notifications.");
+            }
+          } catch (error) {
+            showRegistrationSuccess.current = false;
+            toast.error("Échec d'abonnement aux notifications.");
+            console.error(error);
+          }
+        },
+      );
     },
     [saveSub],
   );
 
-  useEffect(() => {
-    if (messaging) listenForRegistration(messaging);
-  }, [listenForRegistration, messaging]);
+  const syncRegistration = useCallback(
+    async (activeMessaging: Messaging) => {
+      listenForRegistration(activeMessaging);
 
-  // Subcribe to messaging utility
+      // FCM uses the FID-based registration and the root worker for background delivery.
+      const serviceWorkerRegistration =
+        await registerFirebaseMessagingServiceWorker();
+      await register(activeMessaging, {
+        vapidKey: import.meta.env.VITE_FIREBASE_VAPID_PUBLIC_KEY,
+        serviceWorkerRegistration,
+      });
+    },
+    [listenForRegistration],
+  );
+
+  useEffect(
+    () => () => {
+      registrationListener.current?.();
+      registrationListener.current = null;
+      registeredMessaging.current = null;
+    },
+    [],
+  );
+
+  // Restore the FID registration so the backend stays in sync across page loads.
+  useEffect(() => {
+    if (
+      !exists ||
+      !notificationsEnabled ||
+      typeof Notification === "undefined" ||
+      Notification.permission !== "granted"
+    ) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const initializeMessaging = async () => {
+      try {
+        const { messaging: activeMessaging } = await firebase();
+        if (!activeMessaging) {
+          throw new Error("FIREBASE_MESSAGING_UNAVAILABLE");
+        }
+
+        if (cancelled) return;
+        setMessaging(activeMessaging);
+        await syncRegistration(activeMessaging);
+      } catch (error) {
+        toast.error("Cet appareil ne peut pas recevoir de notification.");
+        console.error(error);
+      }
+    };
+
+    void initializeMessaging();
+    return () => {
+      cancelled = true;
+    };
+  }, [exists, notificationsEnabled, syncRegistration]);
+
+  // Ask permission from the user's gesture, then register this device's FID with FCM.
   const subscribe = useCallback(async () => {
     if (!exists) {
       toast.error("Impossible d'activer les notifications sur cet appareil.");
@@ -111,20 +161,20 @@ const useNotification = () => {
         throw new Error("FIREBASE_MESSAGING_UNAVAILABLE");
       }
 
-      listenForRegistration(activeMessaging);
-      await register(activeMessaging, {
-        vapidKey: import.meta.env.VITE_FIREBASE_VAPID_PUBLIC_KEY,
-      });
+      setMessaging(activeMessaging);
+      showRegistrationSuccess.current = true;
+      await syncRegistration(activeMessaging);
       await db.device.update("me", {
         "settings.notifications": permission,
       });
     } catch (error) {
+      showRegistrationSuccess.current = false;
       toast.error("Impossible d'activer les notifications.");
       console.error(error);
     } finally {
       setIsLoading(false);
     }
-  }, [exists, listenForRegistration, messaging]);
+  }, [exists, messaging, syncRegistration]);
 
   const unsubscribe = useCallback(async () => {
     toast.info("Fonctionnalité bientôt disponible.");

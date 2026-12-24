@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from "react";
 import { NotificationContext } from "./context";
 import useNotification from "#/lib/hooks/useNotification";
 import { onMessage } from "firebase/messaging";
-import { toast } from "react-fox-toast";
+import { showForegroundNotification } from "./helpers";
 
 export default function NotificationContextProvider({
   children,
@@ -14,8 +14,9 @@ export default function NotificationContextProvider({
 
   useEffect(() => {
     if (!messaging) return;
-    onMessage(messaging, (message) => {
-      toast.info(`${message.notification?.title}`, { duration: 20000 });
+    // Foreground messages are rendered in-app because the browser won't show them automatically.
+    return onMessage(messaging, (message) => {
+      void showForegroundNotification(message);
     });
   }, [messaging]);
 

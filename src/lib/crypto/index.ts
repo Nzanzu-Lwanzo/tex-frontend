@@ -1,3 +1,4 @@
+import db from "../db";
 import { aesAlgoParams, keysAlgoRSA, rsaAlgoParams } from "./algorithms";
 import {
   fromArrayBufferToString,
@@ -42,5 +43,22 @@ export const decryptAesKey = async (
     key,
     fromStringToArrayBuffer(encryptedKey),
   );
+  return rawKey;
+};
+
+export const getStoredChatKey = async (chatID: string) => {
+  const localChat = await db.chats.get(chatID);
+
+  if (localChat?.localAesKey) {
+    return fromStringToArrayBuffer(localChat.localAesKey);
+  }
+
+  if (!localChat?.key) return undefined;
+  if (!localChat.privKey) throw new Error("CHAT_PRIVATE_KEY_NOT_FOUND");
+
+  const rawKey = await decryptAesKey(localChat.key, localChat.privKey);
+  await db.chats.update(chatID, {
+    localAesKey: fromArrayBufferToString(rawKey),
+  });
   return rawKey;
 };
