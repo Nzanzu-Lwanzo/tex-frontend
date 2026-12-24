@@ -25,10 +25,10 @@ targets it when sending a push. This implementation uses the FID-based
 ## 1. Configure Firebase
 
 Create a Firebase web app, enable Cloud Messaging, and configure a Web Push
-certificate key in the Firebase console. Supply these values through the Vite
-environment (for example, in the local `.env` file):
+certificate key in the Firebase console. Set the resulting web app values and
+VAPID public key in [`src/lib/constants.ts`](../constants.ts):
 
-| Variable | Firebase value |
+| Constant | Firebase value |
 | --- | --- |
 | `VITE_FIREBASE_API_KEY` | Web API key |
 | `VITE_FIREBASE_AUTH_DOMAIN` | Auth domain |
@@ -40,10 +40,11 @@ environment (for example, in the local `.env` file):
 | `VITE_FIREBASE_VAPID_PUBLIC_KEY` | Web Push certificate's public key |
 
 The Firebase web config and VAPID public key are public client configuration;
-never put a service-account key, FCM server credential, or other private
-credential in Vite variables.
+they do not need Docker build arguments or GitHub Actions secrets. Never put a
+service-account key, FCM server credential, or other private credential in
+`src/lib/constants.ts`.
 
-In [`index.ts`](./index.ts), `firebaseConfig` is built from the Vite variables.
+In [`index.ts`](./index.ts), `firebaseConfig` is built from these constants.
 The initializer first checks `isSupported()`, then reuses or initializes the
 default Firebase app and returns its Messaging instance. Keeping one default
 app avoids errors if multiple parts of the UI initialize Firebase at once.
@@ -60,11 +61,11 @@ local device record. A permission other than `"granted"` stops the registration
 flow.
 
 The service worker must be available at the site root so its scope covers app
-routes. [`worker.ts`](./worker.ts) registers
-`/firebase-messaging-sw.js` and appends the public Firebase config as query
-parameters. The public worker cannot directly read Vite's `import.meta.env`, so
-it reads the config from its own script URL. This is still public data; do not
-add private server credentials to the URL.
+routes. [`worker.ts`](./worker.ts) registers `/firebase-messaging-sw.js` and appends
+the public Firebase config constants as query parameters. The public worker
+cannot directly import the app's constants module, so it reads the config from
+its own script URL. This is still public data; do not add private server
+credentials to the URL.
 
 The service worker registration is then passed explicitly to FCM. This ensures
 FCM uses this worker rather than relying on an implicit default registration.
@@ -197,7 +198,8 @@ opens a new one.
 
 ## Testing
 
-1. Run the app over HTTPS or localhost with all environment variables set.
+1. Run the app over HTTPS or localhost with the Firebase constants configured
+   in `src/lib/constants.ts`.
 2. Enable notifications in the app and confirm the backend receives an FID at
    `POST /notification`.
 3. Send a payload as described above to that FID.
